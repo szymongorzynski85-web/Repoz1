@@ -80,6 +80,7 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `demon.json`: model demonicznego rycerza
 - `goblin.json`: model goblina
 - `wilk.json`: model wilka z animacjami
+- `ruiny.json`: ruiny obozowiska (miejsce startu i lobby)
 - `krainy.js`: dalsze miejsca głównej mapy i wilki
 - `ziemia.webp`: tekstury trawy, drogi, ściółki, bruku i skały
 - `muz_*.mp3`, `tlo_*.mp3`: muzyka i odgłosy otoczenia (własne kompozycje, nagrane instrumentami z banku TimGM6mb, Tim Brechbill, GPL-2)

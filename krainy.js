@@ -1,9 +1,10 @@
 'use strict';
 /* ===== Dalsze krainy głównej mapy i wilki ===== */
-PATHS.push([[46,42],[54,40],[62,43],[68,47]], [[73,41],[73,33],[75,27],[77,20]], [[47,28],[57,27],[66,28],[75,27]], [[43,47],[45,56],[48,65],[50,72]], [[15.5,49],[17,58],[20,66]], [[26,75],[34,73],[43,76]], [[20,79],[22,85],[27,89]], [[40,90],[47,86],[50,82]], [[76,56],[78,63],[76,69]], [[58,77],[64,74],[69,74]], [[79,80],[83,84],[85,88]]);
-BLOBS.push([78,16,10,8], [76,48,12,10.5], [51,77,10,8.5], [21,73,10.5,8.5], [30,90,13,6.5], [76,74,10.5,8], [86,89,9,7]);
+PATHS.push([[46,42],[54,40],[62,43],[68,47]], [[73,41],[73,33],[75,27],[77,20]], [[47,28],[57,27],[66,28],[75,27]], [[43,47],[45,56],[48,65],[50,72]], [[15.5,49],[17,58],[20,66]], [[26,75],[34,73],[43,76]], [[20,79],[22,85],[27,89]], [[40,90],[47,86],[50,82]], [[76,56],[78,63],[76,69]], [[58,77],[64,74],[69,74]], [[79,80],[83,84],[85,88]], [[61,43],[66,49],[69,55],[66.5,60]], [[45,47],[49,55],[53,62],[58,66.5],[64,65.5],[66.5,60]], [[66,63],[67,68],[71,72]]);
+BLOBS.push([78,16,10,8], [76,48,12,10.5], [51,77,10,8.5], [21,73,10.5,8.5], [30,90,13,6.5], [76,74,10.5,8], [86,89,9,7], [61.5,59,9.5,8.8], [67,62,3.5,4]);
 // nazwane miejsca: środek i promień w polach, u = domieszka [droga, ściółka, bruk] na ziemi
 const LANDS = [
+  { id: 'ruiny', n: 'Prastare Ruiny', x: 62, y: 59, r: 9, u: [.55,.3,.0], d: 'Ogień się pali. Tu nic cię nie szuka.' },
   { id: 'wies', n: 'Spalona Wioska', x: 43, y: 42, r: 8 }, { id: 'cmentarz', n: 'Stary Cmentarz', x: 14.5, y: 45, r: 7 }, { id: 'skaly', n: 'Mokre Skały', x: 46, y: 14, r: 6 }, { id: 'zamek', n: 'Ruiny Zamku', x: 16, y: 14, r: 10 }, { id: 'krag', n: 'Kamienny Krąg', x: 30, y: 47.5, r: 4 },
   { id: 'jar', n: 'Wilczy Jar', x: 78, y: 16, r: 9, u: [.45,.7,0], d: 'Kości przy wejściu nie są stare.' }, { id: 'jezioro', n: 'Jezioro Topielców', x: 76, y: 48, r: 11, u: [.25,.35,0], d: 'Rybak odłożył sieci i już po nie nie wrócił.' },
   { id: 'oboz', n: 'Obóz Goblinów', x: 51, y: 77, r: 9.5, u: [1,.2,0], d: 'Tu trafiło wszystko, co zniknęło z wioski.' }, { id: 'mlyn', n: 'Spalony Młyn', x: 21, y: 73, r: 9, u: [.35,.3,0], d: 'Skrzydła stanęły w noc pożaru.' },
@@ -21,8 +22,13 @@ const LANDS = [
 
   S_.renew = function () { GN = 100; for (const p of this.props) if (p.s && this.cols[Math.floor(p.s.z/C)*GN+Math.floor(p.s.x/C)]?.includes(p.s)) this.unsolid(p.s); this.props = this.props0.map(p => ({ ...p, s: p.s ? this.solid(p.x, p.z, .55) : undefined })); for (const s of this.shrines) { s.used = false; s.kind = pick(['blood','bone','fury']); } this.time = 0; this.dirty = true; return this; };
 
+  S_.base = function (GW) { // ruiny z modelu: obozowisko i miejsce startu
+    if (RUIN) { for (const [x, y] of RUIN.cells) { this.g[y*GN+x] = 0; this.occ[y*GN+x] = 1; } for (const [x, z, r] of RUIN.sol) this.solid(x, z, r); }
+    for (let i = 1; i < 11; i++) for (let k = -3; k <= 3; k++) { const x = Math.floor(FIRE[0]/C+i*.8-k*.6), y = Math.floor(FIRE[1]/C+i*.8+k*.6); if (!this.g[y*GN+x]) this.occ[y*GN+x] = 1; } // wolny widok kamery z lobby
+    this.camp(GW, ...FIRE); const [X, Z] = FIRE; for (const [a, b] of [[-4.6, -4.4], [4.4, -5.2]]) this.brazierS(GW, X+a, Z+b); for (const [k, a, b] of [['barrel',-4.1,2.1], ['barrel',-4.7,1.2], ['urn',-3.4,-4.6], ['barrel',4.9,-3.9]]) this.props.push({ k, x: X+a, z: Z+b, ry: rnd(TAU), hp: 1 }); this.post(GW, 137.5, 124.5); this.signAt(GW, 135.4, 122.6, [Math.PI, -.6, .5]); };
+
   S_.lands = function (GW) {
-    this.wolves(GW); this.lake(GW); this.gobCamp(GW); this.mill(GW); this.swamp(GW); this.battle(GW); this.temple(GW);
+    this.base(GW); this.wolves(GW); this.lake(GW); this.gobCamp(GW); this.mill(GW); this.swamp(GW); this.battle(GW); this.temple(GW);
     this.signAt(GW, 93, 83.5, [Math.PI/2, .1]); this.signAt(GW, 148.5, 57, [Math.PI, -Math.PI/2, .1]); this.signAt(GW, 89, 104, [.1, -2]); this.post(GW, 110.5, 78.5); this.post(GW, 92.5, 121); this.post(GW, 34, 110); this.post(GW, 153.5, 121.5); this.post(GW, 112, 56.5); };
 
   S_.wolves = function (GW) { // skalne legowisko z trzema norami
@@ -84,6 +90,10 @@ const LANDS = [
 const PACKS = [[4,'wilk',78,18,3], [3,'wilk',73,17,2], [3,'wilk',83,18,2], [3,'wilk',75,29,2], [3,'wilk',59,41,2], [3,'wilk',54,26,2], [2,'wilk',71,55,1.5], [3,'gob',69,43,2], [3,'gob',83,56,2], [4,'gob',47,74,2.5], [4,'gob',54,74,2.5], [4,'gob',52,81,2.5], [3,'gob',46,59,1.5], [3,'gob',20,75,2.5], [3,'wilk',26,71,2], [3,'gob',14,75,1.5], [3,'wilk',17,57,1.5], [3,'gob',36,74,1.5], [4,'wilk',26,90,2.5], [3,'gob',34,87,2], [3,'wilk',37,90,2], [4,'wilk',73,73,2.5], [3,'wilk',80,76,2], [3,'gob',79,70,2], [2,'wilk',77,62,1.5], [3,'gob',84,87,2], [3,'wilk',88,91,2], [2,'gob',61,75,1.5], [2,'wilk',36,40,1.5], [2,'wilk',39,21,1.5]];
 
 /* --- wilk: gotowe pozy z pliku, płynnie mieszane --- */
+let RUIN = null; // ruiny obozowiska, wczytywane przy starcie
+async function loadRuin(o) { const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), im = async s => { const i = new Image(), u = URL.createObjectURL(new Blob([b(s)])); i.src = u; await i.decode(); URL.revokeObjectURL(u); return i; }; const img = [await im(o.map), await im(o.nmap)], n = o.n, p = new Uint16Array(b(o.p).buffer), q = new Int8Array(b(o.q).buffer), u = new Uint16Array(b(o.uv).buffer), buf = new ArrayBuffer(n*40), F = new Float32Array(buf), B = new Uint8Array(buf), UV = new Float32Array(n*2);
+  for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { F[i*10+k] = o.lo[k]+(o.hi[k]-o.lo[k])*p[i*3+k]/65535+(k === 0 ? o.c[0] : k === 2 ? o.c[1] : 0); F[i*10+3+k] = q[i*3+k]/127; B[i*40+24+k] = 255; } B[i*40+27] = 255; B[i*40+28] = 222; B[i*40+31] = 6; B[i*40+36] = 255; UV[i*2] = u[i*2]/65535; UV[i*2+1] = u[i*2+1]/65535; }
+  RUIN = { c: o.c, cells: o.cells, sol: o.sol, mesh: R.mesh(buf, new Uint32Array(new (o.big ? Uint32Array : Uint16Array)(b(o.i).buffer)), UV), gpu(on) { const m = this.mesh; if (!!m.map === on) return; if (on) { m.map = R.tex2(img[0]); m.nmap = R.tex2(img[1]); } else { R.gl.deleteTexture(m.map); R.gl.deleteTexture(m.nmap); m.map = m.nmap = null; } } }; }
 let WLF = null;
 async function loadWolf(o) { const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), im = async s => { const i = new Image(), u = URL.createObjectURL(new Blob([b(s)])); i.src = u; await i.decode(); URL.revokeObjectURL(u); return i; }; const img = [await im(o.map), await im(o.nmap)], clips = {}; for (const k in o.clips) { const c = o.clips[k]; clips[k] = { d: c.d, n: c.n, F: new Float32Array(b(c.f).buffer) }; }
   WLF = { nj: o.nj, head: o.head, clips, mesh: R.mesh(b(o.v).buffer, new Uint32Array(new Uint16Array(b(o.i).buffer)), new Float32Array(b(o.uv).buffer)), gpu(on) { const m = this.mesh; if (!!m.map === on) return; if (on) { m.map = R.tex2(img[0]); m.nmap = R.tex2(img[1]); } else { R.gl.deleteTexture(m.map); R.gl.deleteTexture(m.nmap); m.map = m.nmap = null; } } }; FOES.wilk = FOES.wilka = WLF.mesh; }
