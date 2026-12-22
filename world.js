@@ -30,6 +30,7 @@ class Level {
     const rest = rooms.filter(r => r.type === 'n').sort(() => Math.random()-.5); if (rest[0]) rest[0].type = 'shrine'; if (rest[1]) rest[1].type = 'chest'; if (rest[2] && depth > 1) rest[2].type = 'chest';
     this.build(); const q = this.bfs(far.cx, far.cy); this.reach = q; let miss = 0; for (let y = 0; y < GN; y++) for (let x = 0; x < GN; x++) if (this.walk(x, y) && q[y*GN+x] < 0) miss++; this.ok = q[boss.cy*GN+boss.cx] >= 0 && miss < 9;
   }
+  floorAt() { return this.th.cave ? 'zwir' : 'kamien'; }
   at(x, y) { return x >= 0 && y >= 0 && x < GN && y < GN && this.g[y*GN+x] === 1; }
   open(x, y) { return this.walk(x, y) && (!this.reach || this.reach[y*GN+x] >= 0); }
   walk(x, y) { return this.at(x, y) && !this.block[y*GN+x]; }
