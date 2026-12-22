@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Świat: motywy, generator podziemi, rekwizyty, modele wrogów ===== */
-const C = 2, GN = 60; // rozmiar pola, siatka
+const C = 2; let GN = 60; // rozmiar pola, siatka (powierzchnia ma większą)
 const THEMES = [
   { name: 'Krypta Popiołów', lore: 'Klan spłonął w jedną noc. Ślad zabójcy prowadzi pod ziemię.', st: [.3,.31,.35], wl: [.26,.27,.32], top: [.012,.013,.017], sky: [.075,.1,.16], gnd: [.02,.02,.03], sun: [.3,.42,.72], torch: [3.4,1.45,.42], fog: [.006,.008,.014], grade: [.82,.96,1.22], lava: [0,0,0], cloth: [.25,.02,.02],
     foes: ['skel','ghoul','skel','arch'], boss: 'ghoul', bname: 'Grzebacz, Pożeracz Mogił' },
@@ -14,7 +14,7 @@ const THEMES = [
 
 class Level {
   constructor(o) {
-    this.depth = o?.depth || 1; const depth = this.depth; this.loc = o?.loc || null; this.g = new Uint8Array(GN*GN); this.block = new Uint8Array(GN*GN); this.seen = new Uint8Array(GN*GN); this.cols = Array.from({ length: GN*GN }, () => null); this.torches = []; this.props = []; this.spawns = []; this.smoke = []; if (!o) { this.init(); return; } const th = this.th = o.th;
+    GN = o ? 60 : 100; this.depth = o?.depth || 1; const depth = this.depth; this.loc = o?.loc || null; this.g = new Uint8Array(GN*GN); this.block = new Uint8Array(GN*GN); this.seen = new Uint8Array(GN*GN); this.cols = Array.from({ length: GN*GN }, () => null); this.torches = []; this.props = []; this.spawns = []; this.smoke = []; if (!o) { this.init(); return; } const th = this.th = o.th;
     const rooms = this.rooms = [], isKing = th.boss === 'king', want = isKing ? 10 : 10 + Math.min(3, depth); let tries = 0;
     const put = (w, h, x, y) => { for (const r of rooms) if (x < r.x+r.w+3 && x+w+3 > r.x && y < r.y+r.h+3 && y+h+3 > r.y) return null; const r = { x, y, w, h, cx: x+(w >> 1), cy: y+(h >> 1), type: 'n' }; rooms.push(r); return r; };
     put(isKing ? 15 : 12, isKing ? 15 : 11, irnd(4, GN-20), irnd(4, GN-20));

@@ -78,6 +78,8 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `elf.json`: model elfki i efekty jej strzał
 - `paladin.json`: model paladyna
 - `goblin.json`: model goblina
+- `wilk.json`: model wilka z animacjami
+- `krainy.js`: dalsze miejsca głównej mapy i wilki
 - `ziemia.webp`: tekstury trawy, drogi, ściółki, bruku i skały
 - `muz_*.mp3`, `tlo_*.mp3`: muzyka i odgłosy otoczenia (własne kompozycje, nagrane instrumentami z banku TimGM6mb, Tim Brechbill, GPL-2)
 - `dzwieki.json`: odgłosy walki, łupów i kroków (własne, MP3 w base64)
@@ -88,5 +90,7 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 Paladyn: ["The Forgotten Knight"](https://sketchfab.com/3d-models/the-forgotten-knight-d14eb14d83bd4e7ba7cbe443d76a10fd), autor dark_igorek, licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model zmieniony: uproszczona siatka, nowy szkielet i animacje, połączone tekstury, usunięta podstawka z różami.
 
 Goblin: ["[Rigged] Goblin - Dark Fantasy Creature"](https://sketchfab.com/3d-models/rigged-goblin-dark-fantasy-creature-afa5acde50cf48eeb9c0150be7688720), autor Anton 3D, licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model zmieniony: uproszczona siatka, nowy szkielet, dodane animacje i przepaska.
+
+Wilk: ["Midium poly Wolf animal 3D model free"](https://sketchfab.com/3d-models/midium-poly-wolf-animal-3d-model-free-fdf0a7577fbf4d91b12f820b81f375ec), autor iRahulRajput, licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model zmieniony: uproszczona siatka, nowa tekstura w chłodniejszych barwach, dodany szkielet i animacje.
 
 Zapis gry trafia do `localStorage` przeglądarki.
