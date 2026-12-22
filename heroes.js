@@ -2,10 +2,10 @@
 /* ===== Bohaterowie: ork Siepacz (topór) i elfka Łuczniczka (łuk) ===== */
 const HEROES = {
   orc: { n: 'Siepacz', sub: 'Ork z toporem i tarczą', sc: OSC, reach: 4.4, hp: 1, crit: 0, c: [1.6,.12,.06], c2: [2,.45,.1], tint: [1.6,.35,.3], blood: [.1,.14,.01], sk: SK, weapons: BASES.axe, start: ['Topór wygnańca', 9, 13],
-    intro: 'Twój klan spłonął. Topór ocalał. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Kły twoich braci wracają do klanu. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', leg: [LEG[0], LEG[1]].map(l => ({ ...l })), lore: THEMES.map(t => t.lore) },
+    intro: 'Twój klan spłonął. Topór ocalał. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Kły twoich braci wracają do klanu. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', off: ['Tarcza', BASES.off], leg: [LEG[0], LEG[1], LEG[2]].map(l => ({ ...l })), lore: THEMES.map(t => t.lore) },
   elf: { n: 'Łuczniczka', sub: 'Elfka z łukiem', sc: .6, reach: 11, hp: .85, crit: 5, ranged: true, c: [.12,1.05,1.25], c2: [.25,1.5,1.8], tint: [.5,1.5,1.6], blood: [.22,.012,.05], weapons: ['Łuk', 'Długi łuk', 'Łuk z cisu', 'Łuk łowczyni', 'Łuk refleksyjny'], start: ['Łuk wygnanki', 8, 12],
     intro: 'Twój las spłonął. Łuk ocalał. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Światło księżyca wraca do lasu. Pod tronem widać jednak kolejne schody.', dead: 'Zginęłaś',
-    leg: [{ n: 'Płomień Ostatniego Lasu', d: 'Przeszywająca strzała podpala ziemię pod pierwszym trafionym na 4 s.' }, { n: 'Łuk Dwóch Księżyców', d: 'Gniew księżyca wybucha drugi raz po chwili.' }],
+    leg: [{ n: 'Płomień Ostatniego Lasu', d: 'Przeszywająca strzała podpala ziemię pod pierwszym trafionym na 4 s.' }, { n: 'Łuk Dwóch Księżyców', d: 'Gniew księżyca wybucha drugi raz po chwili.' }, { n: 'Kołczan Bez Dna', d: 'Strzał wypuszcza jeszcze dwie słabsze strzały na boki.' }], off: ['Kołczan', ['Kołczan', 'Sajdak', 'Kołczan łowczyni']],
     lore: ['Popiół z twojego lasu opadł aż tutaj. Ślad prowadzi pod ziemię.', 'Kości ułożono w ściany. Ktoś się tu jeszcze modli.', 'Pod ossuarium bije młot. Tu przekuwano dusze twoich sióstr.', 'Król Kości nosi koronę z drzewa twojego lasu. Odbierz ją.'],
     sk: {
       light: { n: 'Strzał', d: 'Szybka strzała w najbliższego wroga. Trafienie buduje Furię.', cost: 0, cd: 0, key: 'LPM / J', clip: 'Light_Attack', hit: .533, dur: .933, free: .69, rate: 1.22, mul: .95, wav: 'elf_Light_Attack' },
@@ -16,12 +16,12 @@ const HEROES = {
 };
 let HERO = 'orc', HC = HEROES.orc, arrows = [], imps = [];
 const HM = {}; // wczytane modele i efekty
-function setHero(c) { HERO = HEROES[c] && HM[c] ? c : 'orc'; HC = HEROES[HERO]; SK = HC.sk; orc = HM[HERO].body; VX = HM[HERO].vfx; BASES.axe = HC.weapons; HC.leg.forEach((l, i) => Object.assign(LEG[i], { n: l.n, d: l.d })); HC.lore.forEach((t, i) => THEMES[i].lore = t); orc.play('Idle'); arrows = []; imps = []; }
+function setHero(c) { HERO = HEROES[c] && HM[c] ? c : 'orc'; HC = HEROES[HERO]; SK = HC.sk; orc = HM[HERO].body; VX = HM[HERO].vfx; BASES.axe = HC.weapons; [SLOTS.off, BASES.off] = HC.off; orc.guard = 0; HC.leg.forEach((l, i) => Object.assign(LEG[i], { n: l.n, d: l.d })); HC.lore.forEach((t, i) => THEMES[i].lore = t); orc.play('Idle'); arrows = []; imps = []; }
 
 /* --- strzały --- */
 const AR = { light: { sp: 27, max: 13, t0: .62, imp: .74, home: 4, c: [.3,1.7,2] }, heavy: { sp: 32, max: 17, t0: 1.15, imp: 1.31, home: 0, c: [2.4,1.5,.3] }, crit: { sp: 23, max: 14, t0: 1.4, imp: 1.57, home: 3, c: [1.5,.45,2.6] } };
-function loose() { const k = P.k, sn = Math.sin(P.a), cs = Math.cos(P.a), s = HC.sc, g = P.aim && P.aim.st !== 'dead' ? P.aim : null; P.done = true; const lx = .3*s, lz = .75*s, o = { k, x: P.x+cs*lx+sn*lz, y: 1.45, z: P.z-sn*lx+cs*lz, a: P.a, d: 0, hit: new Set(), tgt: g, lv: 1+(H.sk[k]-1)*.18 };
-  if (g) o.a = Math.atan2(g.x-o.x, g.z-o.z); arrows.push(o); const c = AR[k].c; FX.light(o.x, 1.5, o.z, k === 'light' ? 4 : 7, c.map(v => v*1.5), .2); FX.burst(k === 'light' ? 4 : 12, o.x, o.y, o.z, 3, { c, life: .3, s0: .07 }); if (k !== 'light') { shake = Math.max(shake, .25); P.x -= sn*.25; P.z -= cs*.25; } }
+function loose() { const k = P.k, sn = Math.sin(P.a), cs = Math.cos(P.a), s = HC.sc, g = P.aim && P.aim.st !== 'dead' ? P.aim : null; P.done = true; const lx = .05*s, lz = .75*s, o = { k, x: P.x+cs*lx+sn*lz, y: 1.45, z: P.z-sn*lx+cs*lz, a: P.a, d: 0, hit: new Set(), tgt: g, lv: 1+(H.sk[k]-1)*.18 };
+  if (g) o.a = Math.atan2(g.x-o.x, g.z-o.z); arrows.push(o); if (k === 'light' && has('wall')) for (const q of [-.22, .22]) arrows.push({ ...o, a: o.a+q, hit: new Set(), tgt: null, lv: o.lv*.5 }); const c = AR[k].c; FX.light(o.x, 1.5, o.z, k === 'light' ? 4 : 7, c.map(v => v*1.5), .2); FX.burst(k === 'light' ? 4 : 12, o.x, o.y, o.z, 3, { c, life: .3, s0: .07 }); if (k !== 'light') { shake = Math.max(shake, .25); P.x -= sn*.25; P.z -= cs*.25; } }
 function impact(o, x, z) { imps.push({ k: o.k, x, y: o.y, z, a: o.a, t: AR[o.k].imp }); FX.light(x, 1.3, z, o.k === 'light' ? 4 : 7, AR[o.k].c.map(v => v*1.6), .25); }
 function moonburst(x, z, m, lv) { ringFx(x, z, 4.6, [.7,.18,1.2]); SND.play('boom'); shake = Math.max(shake, .6); slow = .07; FX.light(x, 1.2, z, 12, [4.5,1.4,8], .55); FX.burst(40, x, .8, z, 8, { c: [1.6,.6,2.8], life: .8, s0: .1, dr: 1.5, st: 2.6 }); FX.decal(x, z, 2.2, [.35,.08,.7], .7, 4, 1.8, 1); dust(x, z, 14); hitProps(x, z, 3.4);
   for (const e of foes) if (e.st !== 'dead' && hypot(e.x-x, e.z-z) < 3.9+e.r) damage(e, rnd(D.lo, D.hi)*m*lv, { kb: 7, stun: 1.4, x, z, big: 1, leech: 1 }); }
@@ -33,7 +33,8 @@ function arrowStep(dt) {
         if (o.k === 'light') { damage(e, rnd(D.lo, D.hi)*SK.light.mul*o.lv, { kb: 2, x: bx, z: bz, leech: 1 }); P.rage = Math.min(100, P.rage+10*D.rage*(has('fury') ? 2 : 1)); end = true; }
         else if (o.k === 'heavy') { damage(e, rnd(D.lo, D.hi)*SK.heavy.mul*o.lv, { kb: 5, stun: .35, x: bx, z: bz, big: 1, leech: 1 }); shake = Math.max(shake, .25); if (o.hit.size === 1 && has('burn')) fires.push({ x: e.x, z: e.z, r: 2.2, t: 0, life: 4, dmg: (D.lo+D.hi)/2*D.dm*.5, tk: 0 }); }
         else end = true; if (end) break; }
-      if (!end && (o.d > A.max || !L.at(Math.floor(o.x/C), Math.floor(o.z/C)))) { end = true; if (o.d <= A.max) { o.x -= Math.sin(o.a)*.4; o.z -= Math.cos(o.a)*.4; } if (o.k !== 'crit') impact(o, o.x, o.z); } }
+      o.w = L.at(Math.floor(o.x/C), Math.floor(o.z/C)) ? 0 : (o.w || 0)+1; // samo muśnięcie narożnika nie zatrzymuje strzały
+      if (!end && (o.d > A.max || o.w > 2)) { end = true; if (o.d <= A.max) { o.x -= Math.sin(o.a)*.4; o.z -= Math.cos(o.a)*.4; } if (o.k !== 'crit') impact(o, o.x, o.z); } }
     if (Math.random() < .8) FX.add({ x: o.x, y: o.y, z: o.z, vx: rnd(-.4,.4), vy: rnd(-.3,.6), vz: rnd(-.4,.4), c: A.c, life: .35, s0: o.k === 'light' ? .09 : .17, a: .8 });
     if (end) { arrows.splice(i, 1); if (o.k === 'crit') { const x = o.x, z = o.z, lv = o.lv; if (!o.hit.size) impact(o, x, z); moonburst(x, z, SK.crit.mul, lv); if (has('echo')) later.push({ t: .4, f: () => moonburst(x, z, 2, lv) }); } } }
   for (let i = imps.length; i--;) if ((imps[i].t += dt) > VX[imps[i].k].clip.dur) imps.splice(i, 1); }

@@ -39,6 +39,7 @@ Każda postać ma osobny zapis.
 | 1 / L | Miażdżenie / Gniew księżyca |
 | Spacja | Szarża / Unik |
 | 2 / R | Ryk krwi / Łaska lasu |
+| F (trzymaj) | blok tarczą; blok w ostatniej chwili odbija pociski, atak zza tarczy to uderzenie (ork) |
 | Q | mikstura |
 | E | użyj |
 | I, C, M | ekwipunek, rozwój, mapa |
@@ -53,6 +54,7 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `world.js`: motywy pięter, generator podziemi, modele wrogów
 - `game.js`: walka, przedmioty, wrogowie, rysowanie sceny
 - `heroes.js`: bohaterowie, umiejętności elfki, lot strzał
+- `items.js`: modele 3D przedmiotów, miniatury, podgląd postaci
 - `ui.js`: ekwipunek, handlarz, sterowanie, start gry
 - `models.json`: model orka i efekty ataków (GLB w base64)
 - `elf.json`: model elfki i efekty jej strzał
