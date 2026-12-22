@@ -1,5 +1,7 @@
 # Krew i Stal
 
+<img src="tytul.webp" width="600" alt="Krew i Stal">
+
 <img src="ikona.png" width="160" alt="Ikona gry: zakrwawiony topór">
 
 Mroczne action RPG 3D w stylu Diablo, grywalne w przeglądarce na komputerze i telefonie. Własny silnik WebGL 2, bez zewnętrznych bibliotek.
