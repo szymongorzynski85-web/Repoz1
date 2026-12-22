@@ -296,14 +296,14 @@ function blendPose(a, b, f) { for (let i = 0; i < a.T.length; i++) { a.T[i] = le
   for (let i = 0; i < a.Q.length; i += 4) { let d = 0, l = 0; for (let k = 0; k < 4; k++) d += a.Q[i+k]*b.Q[i+k]; const s = d < 0 ? -1 : 1; for (let k = 0; k < 4; k++) { const q = a.Q[i+k]*(1-f)+b.Q[i+k]*f*s; a.Q[i+k] = q; l += q*q; } l = 1/Math.sqrt(l); for (let k = 0; k < 4; k++) a.Q[i+k] *= l; } }
 const mkPose = g => ({ T: g.T.slice(), Q: g.Q.slice(), S: g.S.slice() });
 
-class Orc { // bohater z dostarczonego modelu
-  constructor(g) {
+class Orc { // bohater z dostarczonego modelu (ork albo elfka)
+  constructor(g, o = {}) {
     this.g = g; const J = g.J, sk = J.skins[0]; this.joints = sk.joints; this.ib = g.acc(sk.inverseBindMatrices); const wj = sk.joints.findIndex(j => J.nodes[j].name === 'Weapon');
     let nv = 0; const prim = J.meshes.flatMap(m => m.primitives); prim.forEach(p => nv += J.accessors[p.attributes.POSITION].count); const buf = new ArrayBuffer(nv*40), F = new Float32Array(buf), B = new Uint8Array(buf), idx = []; let v = 0;
     for (const p of prim) { const P = g.acc(p.attributes.POSITION), N = g.acc(p.attributes.NORMAL), Jt = g.acc(p.attributes.JOINTS_0), W = g.acc(p.attributes.WEIGHTS_0), m = J.materials[p.material], c = m.pbrMetallicRoughness, n = P.length/3; g.acc(p.indices).forEach(i => idx.push(i+v));
-      const em = m.name === 'Amber' ? .5 : 0, soft = /hide|olive|Olive|leather|wool|lip/.test(m.name), blade = m.name === 'Honed steel';
-      for (let i = 0; i < n; i++, v++) { for (let k = 0; k < 3; k++) { F[v*10+k] = P[i*3+k]; F[v*10+3+k] = N[i*3+k]; B[v*40+24+k] = Math.sqrt(lerp(c.baseColorFactor[k], c.baseColorFactor[1]*.75, .28)*(m.name === 'Amber' ? 1 : .62))*255; }
-        B[v*40+27] = 255; B[v*40+28] = c.roughnessFactor*(soft ? .8 : .9)*255; B[v*40+29] = c.metallicFactor*255; B[v*40+30] = em*255; B[v*40+31] = blade ? 5 : 4;
+      const em = m.name === 'Amber' ? .5 : /fire eye/.test(m.name) ? .22 : 0, soft = /hide|olive|Olive|leather|wool|lip|cloth|jade|violet|lavender|Lilac|Jade|teal|hide/.test(m.name), blade = m.name === 'Honed steel', silver = m.name === 'Moon silver', bow = sk.joints.map(j => /^Bow/.test(J.nodes[j].name));
+      for (let i = 0; i < n; i++, v++) { for (let k = 0; k < 3; k++) { F[v*10+k] = P[i*3+k]; F[v*10+3+k] = N[i*3+k]; B[v*40+24+k] = Math.sqrt(lerp(c.baseColorFactor[k], c.baseColorFactor[1]*.75, o.ds ?? .28)*(m.name === 'Amber' ? 1 : o.k ?? .62))*255; }
+        B[v*40+27] = 255; B[v*40+28] = c.roughnessFactor*(soft ? .8 : .9)*255; B[v*40+29] = c.metallicFactor*255; B[v*40+30] = em*255; B[v*40+31] = blade || (silver && bow[Jt[i*4]]) ? 5 : 4;
         let s = 0; const w = [0,1,2,3].map(k => Math.round(W[i*4+k]*255)); s = w.reduce((a, b) => a+b); w[w.indexOf(Math.max(...w))] += 255-s; for (let k = 0; k < 4; k++) { B[v*40+32+k] = Jt[i*4+k]; B[v*40+36+k] = w[k]; } } }
     this.mesh = R.mesh(buf, new Uint32Array(idx)); this.wj = sk.joints[wj]; this.world = Array.from({ length: g.N }, M4.id); this.pal = new Float32Array(24*16); this.pose = mkPose(g); this.old = mkPose(g); this.tmp = M4.id(); this.bf = 1; this.play('Idle'); this.update(0);
   }
@@ -316,8 +316,9 @@ class Orc { // bohater z dostarczonego modelu
 class Vfx { // dostarczone efekty ataków
   constructor(g) { this.g = g; this.clip = Object.values(g.clips)[0]; this.pose = mkPose(g); this.mats = Array.from({ length: g.N }, M4.id); this.tmp = M4.id();
     this.parts = g.J.nodes.map((n, i) => { const p = g.J.meshes[n.mesh].primitives[0], P = g.acc(p.attributes.POSITION), N = g.acc(p.attributes.NORMAL), nv = P.length/3, buf = new ArrayBuffer(nv*40), F = new Float32Array(buf); for (let v = 0; v < nv; v++) for (let k = 0; k < 3; k++) { F[v*10+k] = P[v*3+k]; F[v*10+3+k] = N[v*3+k]; }
-      const ix = p.indices !== undefined ? Uint32Array.from(g.acc(p.indices)) : Uint32Array.from({ length: nv }, (_, i) => i), m = g.J.materials[p.material], c = m.pbrMetallicRoughness.baseColorFactor, dust = m.name === 'Dust'; return { i, mesh: R.mesh(buf, ix), dust, col: [c[0], c[1], c[2], dust ? .06 : .95] }; }); }
-  collect(t, M, out, tint) { if (t > this.clip.dur) return; sampleClip(this.g, this.clip, t, this.pose); for (const p of this.parts) { const s = this.pose.S; if (s[p.i*3] < .01) continue; M4.trs(this.tmp, this.pose.T, p.i*3, this.pose.Q, p.i*4, s, p.i*3); M4.mul(this.mats[p.i], M, this.tmp); out.push({ mesh: p.mesh, m: this.mats[p.i], col: tint && !p.dust ? [p.col[0]*tint[0], p.col[1]*tint[1], p.col[2]*tint[2], p.col[3]] : p.col }); } }
+      const ix = p.indices !== undefined ? Uint32Array.from(g.acc(p.indices)) : Uint32Array.from({ length: nv }, (_, i) => i), m = g.J.materials[p.material], c = m.pbrMetallicRoughness.baseColorFactor, dust = m.name === 'Dust'; return { i, mesh: R.mesh(buf, ix), dust, name: n.name, col: [c[0], c[1], c[2], dust ? .06 : .95] }; }); }
+  at(name, t) { const n = this.parts.find(p => p.name.endsWith(name)); sampleClip(this.g, this.clip, t, this.pose); return this.pose.T.slice(n.i*3, n.i*3+3); }
+  collect(t, M, out, tint, re, mm) { if (t > this.clip.dur) return; sampleClip(this.g, this.clip, t, this.pose); for (const p of this.parts) { const s = this.pose.S; if (s[p.i*3] < .01 || (re && !re.test(p.name))) continue; const O = mm ? mm[p.i] || (mm[p.i] = M4.id()) : this.mats[p.i]; M4.trs(this.tmp, this.pose.T, p.i*3, this.pose.Q, p.i*4, s, p.i*3); M4.mul(O, M, this.tmp); out.push({ mesh: p.mesh, m: O, col: tint && !p.dust ? [p.col[0]*tint[0], p.col[1]*tint[1], p.col[2]*tint[2], p.col[3]] : p.col }); } }
 }
 
 /* ---------- cząstki ---------- */

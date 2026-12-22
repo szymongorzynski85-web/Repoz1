@@ -22,21 +22,28 @@ python3 -m http.server 8000
 
 Potem otwórz http://localhost:8000.
 
+## Bohaterowie
+
+- **Siepacz**: ork z toporem, walczy w zwarciu.
+- **Łuczniczka**: elfka z łukiem, walczy z dystansu. Mniej życia, więcej trafień krytycznych.
+
+Każda postać ma osobny zapis.
+
 ## Sterowanie
 
 | Klawisz | Działanie |
 | --- | --- |
 | WASD / klik | ruch |
-| LPM / J | Cięcie, buduje Furię |
-| PPM / K | Rozłupanie |
-| 1 / L | Miażdżenie |
-| Spacja | Szarża, unik |
-| 2 / R | Ryk krwi |
+| LPM / J | Cięcie / Strzał, buduje Furię |
+| PPM / K | Rozłupanie / Przeszycie |
+| 1 / L | Miażdżenie / Gniew księżyca |
+| Spacja | Szarża / Unik |
+| 2 / R | Ryk krwi / Łaska lasu |
 | Q | mikstura |
 | E | użyj |
 | I, C, M | ekwipunek, rozwój, mapa |
 
-Na telefonie lewy kciuk prowadzi orka, prawy używa przycisków.
+Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 
 ## Pliki
 
@@ -45,8 +52,10 @@ Na telefonie lewy kciuk prowadzi orka, prawy używa przycisków.
 - `engine.js`: renderer, shadery, GLB, cząstki, dźwięk
 - `world.js`: motywy pięter, generator podziemi, modele wrogów
 - `game.js`: walka, przedmioty, wrogowie, rysowanie sceny
+- `heroes.js`: bohaterowie, umiejętności elfki, lot strzał
 - `ui.js`: ekwipunek, handlarz, sterowanie, start gry
 - `models.json`: model orka i efekty ataków (GLB w base64)
-- `*.wav`: dźwięki ataków
+- `elf.json`: model elfki i efekty jej strzał
+- `*.wav`, `Elf_*.mp3`: dźwięki bohaterów
 
 Zapis gry trafia do `localStorage` przeglądarki.
