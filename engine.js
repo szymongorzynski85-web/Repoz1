@@ -163,7 +163,7 @@ uniform mat4 uVP; uniform vec3 uR,uU; out vec2 q; out vec4 c; flat out vec2 k; o
 void main(){ q=aQ; c=iC; k=iK; sd=iP.x*3.1+iP.z*5.7; float s=sin(iS.z),e=cos(iS.z); vec2 r=vec2(aQ.x*iS.x,aQ.y*iS.y); r=vec2(r.x*e-r.y*s,r.x*s+r.y*e);
  vec3 p=iP; if(iS.w>1.5) p+=uR*r.x+vec3(0,1,0)*r.y; else if(iS.w>.5) p+=vec3(r.x,0,r.y); else p+=uR*r.x+uU*r.y; gl_Position=uVP*vec4(p,1.); }`;
 const FS_SP = `precision highp float; precision highp sampler2DArray; in vec2 q; in vec4 c; flat in vec2 k; in float sd; out vec4 o; uniform sampler2DArray uTex; uniform float uTime;
-void main(){ float d=length(q),a=0.; int t=int(k.x+.5);
+void main(){ float d=length(q),a=0.; int t=int(k.x+.5); vec3 m=c.rgb;
  if(t==0){ a=max(0.,1.-d); a*=a; }
  else if(t==1){ a=max(0.,1.-abs(q.x))*max(0.,1.-abs(q.y)); a*=a; }
  else if(t==2){ a=smoothstep(.72,.9,d)*smoothstep(1.,.94,d)+.12*smoothstep(0.,1.,d)*step(d,1.); }
@@ -174,7 +174,11 @@ void main(){ float d=length(q),a=0.; int t=int(k.x+.5);
   float g=step(.76,d)*step(d,.91)*step(.35,fract(an*3.8197))*step(.3,texture(uTex,vec3(floor(an*3.8197)*.13,d*2.,3.)).z); vec2 p=q; float st=0.; for(int i=0;i<5;i++){ float b=float(i)*1.2566+1.5708; vec2 n=vec2(cos(b),sin(b)); st+=smoothstep(.02,0.,abs(dot(p,n)-.228))*step(d,.74);} a=min(1.,r+g*.8+st); }
  else if(t==7){ a=step(d,1.)*(.35+.65*smoothstep(.8,1.,d)); a*=step(d,k.y>1.?1.:1.); }
  else if(t==8){ float an=atan(q.y,q.x); vec2 p=abs(q); float u=max(p.x,p.y),v=min(p.x,p.y),e=v-(.05+.2*u*u*1.6); a=smoothstep(.03,0.,abs(d-.95))+smoothstep(.018,0.,abs(d-.76))+step(u,.64)*(smoothstep(.022,0.,abs(e))+.3*step(e,0.))+step(e,0.)*smoothstep(.022,0.,abs(u-.64)); a+=.55*step(.8,d)*step(d,.91)*step(.62,fract(an*5.0930)); a+=.1*step(d,.95)*d; a=min(a,1.); }
- a*=c.a; if(a<.003) discard; o=vec4(c.rgb*a,a*(1.-min(k.y,1.))); }`;
+ else if(t==9){ float v=q.y*.5+.5,T=uTime*.62,s=sd*.37; // języki ognia: szum płynie w górę, barwa zależy od żaru
+  float n=texture(uTex,vec3(q.x*.16+s,v*.2-T*.5,2.)).z-.5,e=texture(uTex,vec3(q.x*.34-s,v*.36-T*.95,2.)).z-.5; float x=q.x+n*1.5*v*(1.2-v*.3)+e*.35*v,w=.70*pow(max(0.,1.-v),.62)*(.72+.28*smoothstep(0.,.22,v));
+  float h=(1.-abs(x)/max(w,.02))*(1.08-v*.85)+e*1.25*smoothstep(.05,.6,v)+n*.5; h*=smoothstep(0.,.07,v)*smoothstep(1.,.86,v)*smoothstep(1.,.8,abs(q.x)); a=smoothstep(.02,.42,h);
+  m=mix(vec3(.20,.006,.001),vec3(.66,.055,.005),smoothstep(.06,.45,h)); m=mix(m,vec3(1.02,.235,.026),smoothstep(.45,1.,h)); m*=c.rgb; }
+ a*=c.a; if(a<.003) discard; o=vec4(m*a,a*(1.-min(k.y,1.))); }`;
 const VS_Q = `out vec2 v; void main(){ v=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(v*2.-1.,0,1); }`;
 const FS_DN = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D uS; uniform vec2 uP; uniform float uTh; void main(){ vec3 c=texture(uS,v+uP*vec2(-1,-1)).rgb+texture(uS,v+uP*vec2(1,-1)).rgb+texture(uS,v+uP*vec2(-1,1)).rgb+texture(uS,v+uP).rgb; c*=.25; if(uTh>0.){ float l=max(c.r,max(c.g,c.b)); c=min(c,vec3(12.))*smoothstep(uTh,uTh*2.2,l);} o=vec4(c,1); }`;
 const FS_UP = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D uS; uniform vec2 uP; void main(){ vec3 c=texture(uS,v).rgb*4.; for(int i=0;i<4;i++){ float s=i<2?1.:-1.,t=(i&1)==0?1.:-1.; c+=texture(uS,v+uP*vec2(s,t)).rgb*2.; } c+=texture(uS,v+uP*vec2(1.6,0)).rgb+texture(uS,v-uP*vec2(1.6,0)).rgb+texture(uS,v+uP*vec2(0,1.6)).rgb+texture(uS,v-uP*vec2(0,1.6)).rgb; o=vec4(c/16.,1); }`;
