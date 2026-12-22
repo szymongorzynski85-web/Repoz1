@@ -1,5 +1,5 @@
 'use strict';
-/* ===== Bohaterowie: ork Siepacz (topór) i elfka Łuczniczka (łuk) ===== */
+/* ===== Bohaterowie: ork Siepacz (topór), elfka Łuczniczka (łuk) i Paladyn (miecz) ===== */
 const HEROES = {
   orc: { n: 'Siepacz', sub: 'Ork z toporem i tarczą', sc: OSC, reach: 4.4, hp: 1, crit: 0, c: [1.6,.12,.06], c2: [2,.45,.1], tint: [1.6,.35,.3], blood: [.1,.14,.01], sk: SK, weapons: BASES.axe, start: ['Topór wygnańca', 9, 13],
     intro: 'Twój klan spłonął. Topór ocalał. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Kły twoich braci wracają do klanu. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', off: ['Tarcza', BASES.off], leg: [LEG[0], LEG[1], LEG[2]].map(l => ({ ...l })), lore: THEMES.map(t => t.lore) },
@@ -12,11 +12,28 @@ const HEROES = {
       heavy: { n: 'Przeszycie', d: 'Złota strzała przebija wszystkich na swojej drodze.', cost: 20, cd: 1.2, key: 'PPM / K', clip: 'Heavy_Attack', hit: 1.033, dur: 1.6, free: 1.25, rate: 1.5, mul: 2.3, wav: 'elf_Heavy_Attack' },
       crit: { n: 'Gniew księżyca', d: 'Strzała wybucha przy trafieniu, rani i ogłusza grupę.', cost: 45, cd: 6, key: '1 / L', clip: 'Critical_Attack', hit: 1.267, dur: 1.967, free: 1.5, rate: 1.45, mul: 3.9, wav: 'elf_Critical_Attack' },
       dash: { n: 'Unik', d: 'Zrywasz się w biegu. W trakcie nic cię nie rani.', cost: 0, cd: 2.8, key: 'Spacja', mul: .5 },
-      roar: { n: 'Łaska lasu', d: 'Leczy, odstrasza wrogów i wzmacnia strzały na 8 s.', cost: 0, cd: 20, key: '2 / R', mul: 1 } } }
+      roar: { n: 'Łaska lasu', d: 'Leczy, odstrasza wrogów i wzmacnia strzały na 8 s.', cost: 0, cd: 20, key: '2 / R', mul: 1 } } },
+  // model: „The Forgotten Knight”, dark_igorek (CC BY 4.0), zmieniony
+  pal: { n: 'Paladyn', sub: 'Rycerz z mieczem i tarczą', sc: .62, reach: 4.4, hp: 1.12, crit: 0, holy: true, mir: true, own: 'sword', c: [1.5,1.05,.35], c2: [1.9,1.45,.6], tint: [1.3,2.4,4], vt: [.3,.42,.55], blood: [.28,.008,.005], weapons: ['Miecz', 'Ciężki miecz', 'Miecz krzyżowca', 'Flamberg', 'Miecz sądu'], start: ['Miecz pokutnika', 8, 12],
+    intro: 'Twój zakon spłonął. Przysięga ocalała. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Relikwie zakonu wracają na ołtarz. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', off: ['Tarcza', ['Tarcza krzyżowca', 'Tarcza świtu', 'Migdałowa tarcza']], keep: 'Miecza i tarczy nie da się zdjąć, tylko wymienić.',
+    leg: [{ n: 'Ostatnie Kazanie', d: 'Młot wiary podpala ziemię na 4 s.' }, { n: 'Wyrok Zapomnianego', d: 'Słup światła uderza drugi raz po chwili.' }, { n: 'Mur Zakonu', d: 'Idealny blok wybucha falą i rani wrogów wokół.' }],
+    lore: ['Popiół z twojej kaplicy opadł aż tutaj. Ślad prowadzi pod ziemię.', 'Leżą tu bracia, których nikt nie pożegnał. Teraz wstają.', 'Pod ossuarium bije młot. Przekuwają tu dzwony twojego zakonu.', 'Król Kości siedzi na ołtarzu twojego zakonu. Zrzuć go.'],
+    sk: {
+      light: { ...SK.light, n: 'Cięcie mieczem', d: 'Szybki cios przed siebie. Buduje Furię.' },
+      heavy: { ...SK.heavy, n: 'Młot wiary', d: 'Cios w ziemię. Uświęcony krąg przez 4 s rani wrogów i leczy ciebie.', mul: 2.1 },
+      crit: { ...SK.crit, n: 'Słup światła', d: 'Światło ogłusza wszystko wokół. Nieumarłych rani o 60% mocniej.', mul: 3.9 },
+      dash: { ...SK.dash, n: 'Szarża wiary' },
+      roar: { ...SK.roar, n: 'Modlitwa', d: 'Mocno leczy i odstrasza wrogów. Przez 8 s bijesz mocniej i dostajesz o 40% mniej obrażeń.' },
+      block: SK.block } }
 };
+const CAST = Object.keys(HEROES);
+function holyFx(x, z, big, lv) { // uświęcona ziemia i słup światła paladyna
+  SND.play('holy'); if (!big) { fires.push({ x, z, r: 2.4, t: 0, life: 4, dmg: (D.lo+D.hi)/2*D.dm*.22*lv, tk: .3, holy: 1 }); ringFx(x, z, 3, [.9,.65,.25]); FX.light(x, 1, z, 7, [2.6,1.9,.9], .35); FX.decal(x, z, 2.4, [.8,.55,.18], .7, 8, 4.5, 1); return; }
+  ringFx(x, z, 5.6, [1,.75,.3]); FX.light(x, 2.4, z, 13, [3.6,2.8,1.5], .7); FX.decal(x, z, 3.6, [.9,.65,.25], .7, 8, 3.2, 1);
+  for (let i = 0; i < 34; i++) { const a = rnd(TAU), r = Math.sqrt(rnd())*1.5; FX.add({ x: x+Math.cos(a)*r, y: rnd(.2, 4), z: z+Math.sin(a)*r, vy: rnd(5, 12), c: [1.3,1,.48], life: rnd(.35, .8), s0: rnd(.08, .18), st: rnd(7, 13), a: .55 }); } }
 let HERO = 'orc', HC = HEROES.orc, arrows = [], imps = [];
 const HM = {}; // wczytane modele i efekty
-function setHero(c) { HERO = HEROES[c] && HM[c] ? c : 'orc'; HC = HEROES[HERO]; SK = HC.sk; orc = HM[HERO].body; VX = HM[HERO].vfx; BASES.axe = HC.weapons; [SLOTS.off, BASES.off] = HC.off; orc.guard = 0; HC.leg.forEach((l, i) => Object.assign(LEG[i], { n: l.n, d: l.d })); HC.lore.forEach((t, i) => THEMES[i].lore = t); orc.play('Idle'); arrows = []; imps = []; }
+function setHero(c) { HERO = HEROES[c] && HM[c] ? c : 'orc'; HC = HEROES[HERO]; SK = HC.sk; for (const k of CAST) if (HM[k] && k !== HERO) HM[k].body.gpu(false); orc = HM[HERO].body; orc.gpu(true); VX = HM[HERO].vfx; BASES.axe = HC.weapons; [SLOTS.off, BASES.off] = HC.off; orc.guard = 0; HC.leg.forEach((l, i) => Object.assign(LEG[i], { n: l.n, d: l.d })); HC.lore.forEach((t, i) => THEMES[i].lore = t); orc.play('Idle'); arrows = []; imps = []; }
 
 /* --- strzały --- */
 const AR = { light: { sp: 27, max: 13, t0: .62, imp: .74, home: 4, c: [.3,1.7,2] }, heavy: { sp: 32, max: 17, t0: 1.15, imp: 1.31, home: 0, c: [2.4,1.5,.3] }, crit: { sp: 23, max: 14, t0: 1.4, imp: 1.57, home: 3, c: [1.5,.45,2.6] } };

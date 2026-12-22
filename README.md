@@ -27,6 +27,8 @@ Potem otwórz http://localhost:8000.
 - **Siepacz**: ork z toporem i tarczą, walczy w zwarciu.
 - **Łuczniczka**: mroczna elfka z łukiem, walczy z dystansu. Model wyrzeźbiony od zera dla tej gry. Mniej życia, więcej trafień krytycznych.
 
+- **Paladyn**: rycerz z mieczem i tarczą. Uświęca ziemię, razi nieumarłych światłem i leczy się modlitwą.
+
 Każda postać ma osobny zapis.
 
 ## Sterowanie
@@ -34,12 +36,12 @@ Każda postać ma osobny zapis.
 | Klawisz | Działanie |
 | --- | --- |
 | WASD / klik | ruch |
-| LPM / J | Cięcie / Strzał, buduje Furię |
-| PPM / K | Rozłupanie / Przeszycie |
-| 1 / L | Miażdżenie / Gniew księżyca |
-| Spacja | Szarża / Unik |
-| 2 / R | Ryk krwi / Łaska lasu |
-| F (trzymaj) | blok tarczą; blok w ostatniej chwili odbija pociski, atak zza tarczy to uderzenie (ork) |
+| LPM / J | Cięcie / Strzał / Cięcie mieczem, buduje Furię |
+| PPM / K | Rozłupanie / Przeszycie / Młot wiary |
+| 1 / L | Miażdżenie / Gniew księżyca / Słup światła |
+| Spacja | Szarża / Unik / Szarża wiary |
+| 2 / R | Ryk krwi / Łaska lasu / Modlitwa |
+| F (trzymaj) | blok tarczą; blok w ostatniej chwili odbija pociski, atak zza tarczy to uderzenie (ork i paladyn) |
 | Q | mikstura |
 | E | użyj |
 | I, C, M | ekwipunek, rozwój, mapa |
@@ -58,6 +60,11 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `ui.js`: ekwipunek, handlarz, sterowanie, start gry
 - `models.json`: model orka i efekty ataków (GLB w base64)
 - `elf.json`: model elfki i efekty jej strzał
+- `paladin.json`: model paladyna
 - `*.wav`, `Elf_*.mp3`: dźwięki bohaterów
+
+## Autorzy modeli
+
+Paladyn: ["The Forgotten Knight"](https://sketchfab.com/3d-models/the-forgotten-knight-d14eb14d83bd4e7ba7cbe443d76a10fd), autor dark_igorek, licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model zmieniony: uproszczona siatka, nowy szkielet i animacje, połączone tekstury, usunięta podstawka z różami.
 
 Zapis gry trafia do `localStorage` przeglądarki.
