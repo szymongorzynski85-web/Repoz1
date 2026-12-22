@@ -73,6 +73,7 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `heroes.js`: bohaterowie, umiejętności elfki, lot strzał
 - `items.js`: modele 3D przedmiotów, miniatury, podgląd postaci
 - `lobby.js`: bohaterowie przy ognisku, wybór i oglądanie postaci
+- `intro.js`: film początkowy grany na żywo w grze
 - `ui.js`: ekwipunek, handlarz, sterowanie, start gry
 - `models.json`: model orka i efekty ataków (GLB w base64)
 - `elf.json`: model elfki i efekty jej strzał

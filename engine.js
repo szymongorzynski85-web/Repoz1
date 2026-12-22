@@ -130,7 +130,7 @@ float shadow(vec3 n){ vec3 q=(uSM*vec4(vP+n*.06,1.)).xyz*.5+.5; if(any(lessThan(
 vec3 brdf(vec3 N,vec3 V,vec3 L,vec3 alb,vec3 F0,float a){ float nl=max(dot(N,L),0.); if(nl<=0.) return vec3(0.); vec3 H=normalize(V+L); float nh=max(dot(N,H),0.),vh=max(dot(V,H),0.); float a2=a*a,d=nh*nh*(a2-1.)+1.;
  float D=a2/(d*d); vec3 F=F0+(1.-F0)*pow(1.-vh,5.); return nl*(alb+F*D*.25/max(.1,vh*vh*(a+.5)*2.)); }
 void main(){
- if(uStat>.5&&vP.y>.7){ vec3 r=uCut-uEye; float t=dot(vP-uEye,r)/dot(r,r); if(t<.97){ float d=length(vP-uEye-r*t); float th=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(smoothstep(2.2,1.1,d)>th) discard; } }
+ if(uStat>.5&&vP.y>.7){ vec3 r=uCut-uEye; float t=dot(vP-uEye,r)/dot(r,r); if(t>0.&&t<.97){ float d=length(vP-uEye-r*t); float th=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(smoothstep(2.2,1.1,d)>th) discard; } }
  vec3 N=normalize(vN),V=normalize(uEye-vP); if(uStat<.5&&dot(N,V)<-.25) N=-N;
  vec3 alb=vC; float ro=vM.x,me=vM.y,ao=1.,lava=0.; vec3 q=uStat>.5?vP:vL; vec3 an=abs(N);
  if(vT>.5&&vT<5.5){ float ly=min(vT,4.)-1.; float sc=ly<.5?.16:ly<1.5?.24:ly<2.5?.3:.8;
@@ -268,7 +268,7 @@ const R = {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.rt.ms); gl.viewport(0, 0, this.w, this.h); gl.clearColor(E.fog[0], E.fog[1], E.fog[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (!this.white) this.white = this.tex2(); let mp = dyn.find(d => d.mesh.map)?.mesh; const maps = m => { if (!m.map || (mp && mp.map === m.map)) return; mp = m; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, m.map); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, m.nmap); }; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, mp ? mp.map : this.white); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mp ? mp.nmap : this.white); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shT);
     for (const k of [0, 1]) { const p = k ? this.pK : this.pS; gl.useProgram(p.p); gl.uniform1i(p.uTex, 0); gl.uniform1i(p.uSh, 1); gl.uniform1i(p.uMap, 2); gl.uniform1i(p.uNMap, 3); gl.uniform1i(p.uGr, 4); gl.uniformMatrix4fv(p.uVP, false, this.VP); gl.uniformMatrix4fv(p.uSM, false, this.SM);
-      gl.uniform3fv(p.uEye, this.eye); gl.uniform3fv(p.uCut, foc); gl.uniform3fv(p.uSun, L); gl.uniform3fv(p.uSunC, E.sunC); gl.uniform3fv(p.uSky, E.sky); gl.uniform3fv(p.uGnd, E.gnd); gl.uniform3fv(p.uFog, E.fog); gl.uniform2fv(p.uFogR, E.fogR); gl.uniform1f(p.uTime, E.time);
+      gl.uniform3fv(p.uEye, this.eye); gl.uniform3fv(p.uCut, E.nocut ? [this.eye[0], this.eye[1]-.01, this.eye[2]] : foc); gl.uniform3fv(p.uSun, L); gl.uniform3fv(p.uSunC, E.sunC); gl.uniform3fv(p.uSky, E.sky); gl.uniform3fv(p.uGnd, E.gnd); gl.uniform3fv(p.uFog, E.fog); gl.uniform2fv(p.uFogR, E.fogR); gl.uniform1f(p.uTime, E.time);
       gl.uniform4fv(p.uLP, E.lp); gl.uniform3fv(p.uLC, E.lc); gl.uniform1i(p.uNL, E.nl); gl.uniform3fv(p.uLava, E.lava);
       if (!k) { gl.uniform1f(p.uStat, 1); gl.uniform1f(p.uRim, 0); gl.uniform1f(p.uDis, 0); gl.uniform3f(p.uFlash, 0, 0, 0); gl.uniform3f(p.uGlow, 0, 0, 0); gl.uniformMatrix4fv(p.uM, false, this.I); for (const m of stat) { maps(m); this.draw(m); } }
       gl.uniform1f(p.uStat, 0);
