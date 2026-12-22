@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Bohaterowie: ork Siepacz (topór) i elfka Łuczniczka (łuk) ===== */
 const HEROES = {
-  orc: { n: 'Siepacz', sub: 'Ork z toporem', sc: OSC, reach: 4.4, hp: 1, crit: 0, c: [1.6,.12,.06], c2: [2,.45,.1], tint: [1.6,.35,.3], blood: [.1,.14,.01], sk: SK, weapons: BASES.axe, start: ['Topór wygnańca', 9, 13],
+  orc: { n: 'Siepacz', sub: 'Ork z toporem i tarczą', sc: OSC, reach: 4.4, hp: 1, crit: 0, c: [1.6,.12,.06], c2: [2,.45,.1], tint: [1.6,.35,.3], blood: [.1,.14,.01], sk: SK, weapons: BASES.axe, start: ['Topór wygnańca', 9, 13],
     intro: 'Twój klan spłonął. Topór ocalał. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Kły twoich braci wracają do klanu. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', leg: [LEG[0], LEG[1]].map(l => ({ ...l })), lore: THEMES.map(t => t.lore) },
   elf: { n: 'Łuczniczka', sub: 'Elfka z łukiem', sc: .6, reach: 11, hp: .85, crit: 5, ranged: true, c: [.12,1.05,1.25], c2: [.25,1.5,1.8], tint: [.5,1.5,1.6], blood: [.22,.012,.05], weapons: ['Łuk', 'Długi łuk', 'Łuk z cisu', 'Łuk łowczyni', 'Łuk refleksyjny'], start: ['Łuk wygnanki', 8, 12],
     intro: 'Twój las spłonął. Łuk ocalał. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Światło księżyca wraca do lasu. Pod tronem widać jednak kolejne schody.', dead: 'Zginęłaś',

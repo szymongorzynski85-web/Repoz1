@@ -24,7 +24,7 @@ Potem otwórz http://localhost:8000.
 
 ## Bohaterowie
 
-- **Siepacz**: ork z toporem, walczy w zwarciu.
+- **Siepacz**: ork z toporem i tarczą, walczy w zwarciu.
 - **Łuczniczka**: elfka z łukiem, walczy z dystansu. Mniej życia, więcej trafień krytycznych.
 
 Każda postać ma osobny zapis.

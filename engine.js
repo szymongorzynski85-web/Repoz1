@@ -105,20 +105,21 @@ class Geo {
 
 /* ---------- shadery ---------- */
 const VS = `
-layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; layout(location=3) in vec4 aM; layout(location=4) in vec4 aJ; layout(location=5) in vec4 aW;
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; layout(location=3) in vec4 aM; layout(location=4) in vec4 aJ; layout(location=5) in vec4 aW; layout(location=6) in vec2 aU;
 uniform mat4 uVP,uM;
 #ifdef SKIN
-uniform mat4 uJ[24];
+uniform mat4 uJ[24]; uniform highp float uTime;
 #endif
-out vec3 vP,vN,vL; out vec3 vC; out vec4 vM; out float vT;
+out vec2 vU; out vec3 vP,vN,vL; out vec3 vC; out vec4 vM; out float vT;
 void main(){ vec4 p=vec4(aP,1.); vec3 n=aN;
 #ifdef SKIN
+ float w=1.-aC.a; if(w>.003) p.xyz+=w*vec3(sin(uTime*2.7+aP.y*2.2)*.13,sin(uTime*3.4+aP.z*2.6+aP.x)*.16,sin(uTime*2.1+aP.x*2.)*.1);
  mat4 s=uJ[int(aJ.x)]*aW.x+uJ[int(aJ.y)]*aW.y+uJ[int(aJ.z)]*aW.z+uJ[int(aJ.w)]*aW.w; p=s*p; n=mat3(s)*n;
 #endif
- p=uM*p; vP=p.xyz; vN=mat3(uM)*n; vL=aP; vC=aC.rgb*aC.rgb; vM=aM; vT=floor(aM.w*255.+.5); gl_Position=uVP*p; }`;
+ p=uM*p; vU=aU; vP=p.xyz; vN=mat3(uM)*n; vL=aP; vC=aC.rgb*aC.rgb; vM=aM; vT=floor(aM.w*255.+.5); gl_Position=uVP*p; }`;
 const FS = `
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow;
-in vec3 vP,vN,vL; in vec3 vC; in vec4 vM; in float vT; out vec4 o;
+in vec2 vU; in vec3 vP,vN,vL; in vec3 vC; in vec4 vM; in float vT; out vec4 o; uniform sampler2D uMap,uNMap;
 uniform sampler2DArray uTex; uniform sampler2DShadow uSh; uniform mat4 uSM;
 uniform vec3 uEye,uCut,uSun,uSunC,uSky,uGnd,uFog,uFlash,uGlow,uLava; uniform vec4 uLP[10]; uniform vec3 uLC[10]; uniform int uNL; uniform float uDis,uRim,uStat,uTime; uniform vec2 uFogR;
 float shadow(vec3 n){ vec3 q=(uSM*vec4(vP+n*.06,1.)).xyz*.5+.5; if(any(lessThan(q,vec3(0.)))||any(greaterThan(q,vec3(1.)))) return 1.;
@@ -136,13 +137,14 @@ void main(){
   alb*=mix(.4,1.5,t.z); if(uStat>.5){ alb*=mix(.3,1.25,smoothstep(.25,.75,big))*mix(.72,1.2,texture(uTex,vec3(uv*.55,2.)).z); ro=clamp(ro-smoothstep(.5,.75,big)*.38,.12,1.); }
   if(ly<.5) lava=smoothstep(.42,.12,t.w)*smoothstep(.5,.62,big);
  }
+ if(vT>5.5){ alb=pow(texture(uMap,vU).rgb,vec3(2.2)); alb=max(vec3(0.),mix(vec3(dot(alb,vec3(.3,.59,.11))),alb,1.08))*vec3(1.6,1.95,1.65)*vC; vec3 dx=dFdx(vP),dy=dFdy(vP); vec2 du=dFdx(vU),dv=dFdy(vU); vec3 px=cross(dy,N),py=cross(N,dx),T=px*du.x+py*dv.x,B=px*du.y+py*dv.y; float k=max(dot(T,T),dot(B,B)); if(k>1e-14){ k=1./sqrt(k); vec3 m=texture(uNMap,vU).xyz*2.-1.; N=normalize(T*k*m.x+B*k*m.y+N*max(m.z,.3)); } }
  float n3=texture(uTex,vec3(vL.xy*.55+vL.z*.37,2.)).z; float edge=0.; if(uDis>0.){ float k=n3*1.5-.25-uDis*1.2+.2; if(k<0.) discard; edge=smoothstep(.12,0.,k); }
  float a=max(ro*ro,.03); vec3 F0=mix(vec3(.04),alb,me),dif=alb*(1.-me);
  vec3 c=mix(uGnd,uSky,N.y*.5+.5)*(dif+F0*.6)*ao; if(uStat>.5) c*=mix(.35,1.,smoothstep(-.2,1.3,vP.y+step(.9,N.y)*2.));
  c+=brdf(N,V,uSun,dif,F0,a)*uSunC*shadow(normalize(vN));
  for(int i=0;i<10;i++){ if(i>=uNL) break; vec3 L=uLP[i].xyz-vP; float d=length(L); float f=max(0.,1.-pow(d/uLP[i].w,2.)); if(f<=0.) continue; c+=brdf(N,V,L/d,dif,F0,a)*uLC[i]*(f*f/(1.+d*d*.16))*ao; }
  float fr=pow(1.-max(dot(N,V),0.),3.); c+=fr*uRim*uSky*1.6*(dif+.15);
- c+=vC*vM.z*vM.z*9.; if(vT>4.5) c+=uGlow*(.35+fr*1.5); c+=uLava*lava*(1.1+.5*sin(uTime*1.3+vP.x*.7+vP.z*.5));
+ c+=vC*vM.z*vM.z*9.; if(vT>4.5&&vT<5.5) c+=uGlow*(.35+fr*1.5); c+=uLava*lava*(1.1+.5*sin(uTime*1.3+vP.x*.7+vP.z*.5));
  c+=uFlash*(.35+fr); c+=edge*vec3(5.,1.3,.25);
  float dd=length(vP.xz-uCut.xz); c=mix(c,uFog,smoothstep(uFogR.x,uFogR.y,dd)); if(uStat>.5) c*=mix(1.,.55,smoothstep(3.,11.,dd)); o=vec4(c,1.); }`;
 const FS_D = `precision highp float; precision highp sampler2DArray; in vec3 vL; uniform sampler2DArray uTex; uniform float uDis; void main(){ if(uDis>0.&&texture(uTex,vec3(vL.xy*.55+vL.z*.37,2.)).z*1.5-.05-uDis*1.2<0.) discard; }`;
@@ -197,9 +199,12 @@ const R = {
     this.P = M4.id(); this.V = M4.id(); this.VP = M4.id(); this.SM = M4.id(); this.t = M4.id(); this.I = M4.id();
     return true;
   },
-  mesh(buf, idx) { const gl = this.gl, v = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+  // mapa kolorów i wypukłości postaci (atlas z GLB)
+  tex2(img) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); if (img) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 255, 255])); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); return t; },
+  mesh(buf, idx, uv) { const gl = this.gl, v = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
     const A = (i, n, t, nm, o) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, nm, 40, o); };
     A(0, 3, gl.FLOAT, false, 0); A(1, 3, gl.FLOAT, false, 12); A(2, 4, gl.UNSIGNED_BYTE, true, 24); A(3, 4, gl.UNSIGNED_BYTE, true, 28); A(4, 4, gl.UNSIGNED_BYTE, false, 32); A(5, 4, gl.UNSIGNED_BYTE, true, 36);
+    if (uv) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 2, gl.FLOAT, false, 0, 0); }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null); return { v, vb, ib, n: idx.length }; },
   free(m) { const gl = this.gl; gl.deleteVertexArray(m.v); gl.deleteBuffer(m.vb); gl.deleteBuffer(m.ib); },
   size(w, h) {
@@ -227,12 +232,12 @@ const R = {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex);
     gl.useProgram(this.dS.p); gl.uniformMatrix4fv(this.dS.uVP, false, this.SM); gl.uniformMatrix4fv(this.dS.uM, false, this.I); gl.uniform1i(this.dS.uTex, 0); gl.uniform1f(this.dS.uDis, 0);
     for (const m of stat) this.draw(m);
-    for (const k of [0, 1]) { const p = k ? this.dK : this.dS; gl.useProgram(p.p); gl.uniformMatrix4fv(p.uVP, false, this.SM); gl.uniform1i(p.uTex, 0); for (const d of dyn) if (!!d.j == !!k) { gl.uniformMatrix4fv(p.uM, false, d.m); if (k) gl.uniformMatrix4fv(p.uJ, false, d.j); gl.uniform1f(p.uDis, d.dis || 0); this.draw(d.mesh); } }
+    for (const k of [0, 1]) { const p = k ? this.dK : this.dS; gl.useProgram(p.p); gl.uniformMatrix4fv(p.uVP, false, this.SM); gl.uniform1i(p.uTex, 0); if (k) gl.uniform1f(p.uTime, E.time); for (const d of dyn) if (!!d.j == !!k) { gl.uniformMatrix4fv(p.uM, false, d.m); if (k) gl.uniformMatrix4fv(p.uJ, false, d.j); gl.uniform1f(p.uDis, d.dis || 0); this.draw(d.mesh); } }
     gl.disable(gl.POLYGON_OFFSET_FILL);
     // --- scena
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.rt.ms); gl.viewport(0, 0, this.w, this.h); gl.clearColor(E.fog[0], E.fog[1], E.fog[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shT);
-    for (const k of [0, 1]) { const p = k ? this.pK : this.pS; gl.useProgram(p.p); gl.uniform1i(p.uTex, 0); gl.uniform1i(p.uSh, 1); gl.uniformMatrix4fv(p.uVP, false, this.VP); gl.uniformMatrix4fv(p.uSM, false, this.SM);
+    if (!this.white) this.white = this.tex2(); const mp = dyn.find(d => d.mesh.map)?.mesh; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, mp ? mp.map : this.white); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mp ? mp.nmap : this.white); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shT);
+    for (const k of [0, 1]) { const p = k ? this.pK : this.pS; gl.useProgram(p.p); gl.uniform1i(p.uTex, 0); gl.uniform1i(p.uSh, 1); gl.uniform1i(p.uMap, 2); gl.uniform1i(p.uNMap, 3); gl.uniformMatrix4fv(p.uVP, false, this.VP); gl.uniformMatrix4fv(p.uSM, false, this.SM);
       gl.uniform3fv(p.uEye, this.eye); gl.uniform3fv(p.uCut, foc); gl.uniform3fv(p.uSun, L); gl.uniform3fv(p.uSunC, E.sunC); gl.uniform3fv(p.uSky, E.sky); gl.uniform3fv(p.uGnd, E.gnd); gl.uniform3fv(p.uFog, E.fog); gl.uniform2fv(p.uFogR, E.fogR); gl.uniform1f(p.uTime, E.time);
       gl.uniform4fv(p.uLP, E.lp); gl.uniform3fv(p.uLC, E.lc); gl.uniform1i(p.uNL, E.nl); gl.uniform3fv(p.uLava, E.lava);
       if (!k) { gl.uniform1f(p.uStat, 1); gl.uniform1f(p.uRim, 0); gl.uniform1f(p.uDis, 0); gl.uniform3f(p.uFlash, 0, 0, 0); gl.uniform3f(p.uGlow, 0, 0, 0); gl.uniformMatrix4fv(p.uM, false, this.I); for (const m of stat) this.draw(m); }
@@ -283,8 +288,9 @@ function parseGLB(buf) {
   const T = new Float32Array(N*3), Q = new Float32Array(N*4), S = new Float32Array(N*3).fill(1); J.nodes.forEach((n, i) => { Q[i*4+3] = 1; if (n.translation) T.set(n.translation, i*3); if (n.rotation) Q.set(n.rotation, i*4); if (n.scale) S.set(n.scale, i*3); });
   const order = []; const go = i => { order.push(i); (J.nodes[i].children || []).forEach(go); }; J.scenes[0].nodes.forEach(go);
   const clips = {}; for (const a of J.animations || []) { const ch = a.channels.map(c => { const s = a.samplers[c.sampler]; return { n: c.target.node, k: { translation: 0, rotation: 1, scale: 2 }[c.target.path], t: acc(s.input), v: acc(s.output), step: s.interpolation === 'STEP' }; }); clips[a.name] = { ch, dur: Math.max(...ch.map(c => c.t[c.t.length-1])) }; }
-  return { J, acc, N, par, T, Q, S, order, clips };
+  return { J, acc, N, par, T, Q, S, order, clips, bytes: i => { const v = J.bufferViews[J.images[i].bufferView]; return new Blob([new Uint8Array(buf, base+(v.byteOffset || 0), v.byteLength)], { type: J.images[i].mimeType }); } };
 }
+async function glbImages(g) { if (!g.J.images) return; g.img = []; for (let i = 0; i < g.J.images.length; i++) { const im = new Image(), u = URL.createObjectURL(g.bytes(i)); im.src = u; await im.decode(); g.img.push(im); URL.revokeObjectURL(u); } }
 function sampleClip(g, clip, t, out) { // out: {T,Q,S}
   out.T.set(g.T); out.Q.set(g.Q); out.S.set(g.S);
   for (const c of clip.ch) { const n = c.t.length; let i = 0; if (t <= c.t[0]) i = 0; else if (t >= c.t[n-1]) i = n-1; else { let a = 0, b = n-1; while (b-a > 1) { const m = (a+b) >> 1; if (c.t[m] <= t) a = m; else b = m; } i = a; }
@@ -299,13 +305,13 @@ const mkPose = g => ({ T: g.T.slice(), Q: g.Q.slice(), S: g.S.slice() });
 class Orc { // bohater z dostarczonego modelu (ork albo elfka)
   constructor(g, o = {}) {
     this.g = g; const J = g.J, sk = J.skins[0]; this.joints = sk.joints; this.ib = g.acc(sk.inverseBindMatrices); const wj = sk.joints.findIndex(j => J.nodes[j].name === 'Weapon');
-    let nv = 0; const prim = J.meshes.flatMap(m => m.primitives); prim.forEach(p => nv += J.accessors[p.attributes.POSITION].count); const buf = new ArrayBuffer(nv*40), F = new Float32Array(buf), B = new Uint8Array(buf), idx = []; let v = 0;
-    for (const p of prim) { const P = g.acc(p.attributes.POSITION), N = g.acc(p.attributes.NORMAL), Jt = g.acc(p.attributes.JOINTS_0), W = g.acc(p.attributes.WEIGHTS_0), m = J.materials[p.material], c = m.pbrMetallicRoughness, n = P.length/3; g.acc(p.indices).forEach(i => idx.push(i+v));
+    let nv = 0; const prim = J.meshes.flatMap(m => m.primitives); prim.forEach(p => nv += J.accessors[p.attributes.POSITION].count); const buf = new ArrayBuffer(nv*40), F = new Float32Array(buf), B = new Uint8Array(buf), UV = J.images ? new Float32Array(nv*2) : null, idx = []; let v = 0;
+    for (const p of prim) { const P = g.acc(p.attributes.POSITION), N = g.acc(p.attributes.NORMAL), Jt = g.acc(p.attributes.JOINTS_0), W = g.acc(p.attributes.WEIGHTS_0), m = J.materials[p.material], c = m.pbrMetallicRoughness, n = P.length/3, tx = !!c.baseColorTexture, uv = tx && g.acc(p.attributes.TEXCOORD_0), sw = p.attributes._SWAY !== undefined && g.acc(p.attributes._SWAY); if (tx) UV.set(uv, v*2); g.acc(p.indices).forEach(i => idx.push(i+v));
       const em = m.name === 'Amber' ? .5 : /fire eye/.test(m.name) ? .22 : 0, soft = /hide|olive|Olive|leather|wool|lip|cloth|jade|violet|lavender|Lilac|Jade|teal|hide/.test(m.name), blade = m.name === 'Honed steel', silver = m.name === 'Moon silver', bow = sk.joints.map(j => /^Bow/.test(J.nodes[j].name));
-      for (let i = 0; i < n; i++, v++) { for (let k = 0; k < 3; k++) { F[v*10+k] = P[i*3+k]; F[v*10+3+k] = N[i*3+k]; B[v*40+24+k] = Math.sqrt(lerp(c.baseColorFactor[k], c.baseColorFactor[1]*.75, o.ds ?? .28)*(m.name === 'Amber' ? 1 : o.k ?? .62))*255; }
-        B[v*40+27] = 255; B[v*40+28] = c.roughnessFactor*(soft ? .8 : .9)*255; B[v*40+29] = c.metallicFactor*255; B[v*40+30] = em*255; B[v*40+31] = blade || (silver && bow[Jt[i*4]]) ? 5 : 4;
+      for (let i = 0; i < n; i++, v++) { for (let k = 0; k < 3; k++) { F[v*10+k] = P[i*3+k]; F[v*10+3+k] = N[i*3+k]; B[v*40+24+k] = tx ? 255*Math.sqrt(o.tk ?? 1) : Math.sqrt(lerp(c.baseColorFactor[k], c.baseColorFactor[1]*.75, o.ds ?? .28)*(m.name === 'Amber' ? 1 : o.k ?? .62))*255; }
+        B[v*40+27] = 255-(sw ? sw[i]*255 : 0); B[v*40+28] = c.roughnessFactor*(soft ? .8 : .9)*255; B[v*40+29] = c.metallicFactor*255; B[v*40+30] = em*255; B[v*40+31] = tx ? 6 : blade || (silver && bow[Jt[i*4]]) ? 5 : 4;
         let s = 0; const w = [0,1,2,3].map(k => Math.round(W[i*4+k]*255)); s = w.reduce((a, b) => a+b); w[w.indexOf(Math.max(...w))] += 255-s; for (let k = 0; k < 4; k++) { B[v*40+32+k] = Jt[i*4+k]; B[v*40+36+k] = w[k]; } } }
-    this.mesh = R.mesh(buf, new Uint32Array(idx)); this.wj = sk.joints[wj]; this.world = Array.from({ length: g.N }, M4.id); this.pal = new Float32Array(24*16); this.pose = mkPose(g); this.old = mkPose(g); this.tmp = M4.id(); this.bf = 1; this.play('Idle'); this.update(0);
+    this.mesh = R.mesh(buf, new Uint32Array(idx), UV); if (g.img) { this.mesh.map = R.tex2(g.img[0]); this.mesh.nmap = R.tex2(g.img[1]); } this.wj = sk.joints[wj]; this.world = Array.from({ length: g.N }, M4.id); this.pal = new Float32Array(24*16); this.pose = mkPose(g); this.old = mkPose(g); this.tmp = M4.id(); this.bf = 1; this.play('Idle'); this.update(0);
   }
   play(name, sp = 1, fade = .14, loop = true) { if (this.clip === name && loop) { this.sp = sp; return; } this.old.T.set(this.pose.T); this.old.Q.set(this.pose.Q); this.old.S.set(this.pose.S); this.clip = name; this.t = 0; this.sp = sp; this.loop = loop; this.bf = 0; this.fade = fade; }
   update(dt) { const g = this.g, c = g.clips[this.clip]; this.t += dt*this.sp; let t = this.t; if (this.loop) t = t % (c.dur-1/60); else t = Math.min(t, c.dur-1/60);
