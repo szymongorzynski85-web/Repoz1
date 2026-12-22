@@ -4,7 +4,11 @@ Mroczne action RPG 3D w stylu Diablo, grywalne w przeglądarce na komputerze i t
 
 ## Uruchomienie
 
-Gra wczytuje pliki przez `fetch`, więc potrzebuje serwera HTTP (samo otwarcie `index.html` z dysku nie zadziała):
+**Najprościej:** pobierz `Siepacz.html` i otwórz go w przeglądarce. To cała gra w jednym pliku, działa bez serwera i bez internetu.
+
+### Wersja z osobnymi plikami
+
+`index.html` wczytuje pliki przez `fetch`, więc potrzebuje serwera HTTP (samo otwarcie `index.html` z dysku nie zadziała):
 
 ```
 python3 -m http.server 8000
@@ -30,6 +34,7 @@ Na telefonie lewy kciuk prowadzi orka, prawy używa przycisków.
 
 ## Pliki
 
+- `Siepacz.html`: cała gra w jednym pliku, tworzona poleceniem `python3 build.py`
 - `index.html`: strona i style interfejsu
 - `engine.js`: renderer, shadery, GLB, cząstki, dźwięk
 - `world.js`: motywy pięter, generator podziemi, modele wrogów
