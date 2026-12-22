@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+def gra = layout.buildDirectory.dir('gra')
+
+android {
+    namespace 'pl.siepacz.gra'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'pl.siepacz.gra'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName '1.0'
+    }
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDir gra } }
+    lint { checkReleaseBuilds false }
+}
+
+// cała gra to jeden plik z katalogu głównego repozytorium
+def kopiujGre = tasks.register('kopiujGre', Copy) { from('../../Siepacz.html'); into(gra) }
+tasks.named('preBuild') { dependsOn kopiujGre }

@@ -6,6 +6,10 @@ Mroczne action RPG 3D w stylu Diablo, grywalne w przeglądarce na komputerze i t
 
 **Najprościej:** pobierz `Siepacz.html` i otwórz go w przeglądarce. To cała gra w jednym pliku, działa bez serwera i bez internetu.
 
+## Aplikacja na Androida
+
+Projekt jest w katalogu `android/` (Android 8.0 lub nowszy). GitHub Actions buduje APK po każdej zmianie gry i umieszcza go w [wydaniu `android`](../../releases/tag/android).
+
 ### Wersja z osobnymi plikami
 
 `index.html` wczytuje pliki przez `fetch`, więc potrzebuje serwera HTTP (samo otwarcie `index.html` z dysku nie zadziała):
