@@ -98,17 +98,35 @@ let WLF = null;
 async function loadWolf(o) { const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), im = async s => { const i = new Image(), u = URL.createObjectURL(new Blob([b(s)])); i.src = u; await i.decode(); URL.revokeObjectURL(u); return i; }; const img = [await im(o.map), await im(o.nmap)], clips = {}; for (const k in o.clips) { const c = o.clips[k]; clips[k] = { d: c.d, n: c.n, F: new Float32Array(b(c.f).buffer) }; }
   WLF = { nj: o.nj, head: o.head, clips, mesh: R.mesh(b(o.v).buffer, new Uint32Array(new Uint16Array(b(o.i).buffer)), new Float32Array(b(o.uv).buffer)), gpu(on) { const m = this.mesh; if (!!m.map === on) return; if (on) { m.map = R.tex2(img[0]); m.nmap = R.tex2(img[1]); } else { R.gl.deleteTexture(m.map); R.gl.deleteTexture(m.nmap); m.map = m.nmap = null; } } }; FOES.wilk = FOES.wilka = WLF.mesh; }
 class WolfRig {
-  constructor(k, sc) { this.k = k; this.sc = sc*.86; this.j = new Float32Array(24*16); this.m = M4.id(); this.s = new Float32Array(WLF.nj*7); this.o = new Float32Array(WLF.nj*7); this.bf = 1; this.fly = null; this.hp = 0; this.c = ''; this.t = 0; this.play('Idle', rnd(.85, 1.15)); this.t = rnd(4); this.sample(0); }
+  get md() { return WLF; }
+  constructor(k, sc) { this.k = k; this.sc = sc*.86; this.j = new Float32Array(24*16); this.m = M4.id(); this.s = new Float32Array(this.md.nj*7); this.o = new Float32Array(this.md.nj*7); this.bf = 1; this.fly = null; this.hp = 0; this.c = ''; this.t = 0; this.play('Idle', rnd(.85, 1.15)); this.t = rnd(4); this.sample(0); }
   shatter(dx, dz, f) { this.push = [dx*f*1.5, dz*f*1.5]; }
   play(c, sp = 1, fade = .14, again) { this.sp = sp; if (this.c === c && !again) return; this.o.set(this.s); this.bf = this.c ? 0 : 1; this.fade = fade; this.c = c; this.t = 0; }
-  sample(dt) { const c = WLF.clips[this.c], S = this.s, F = c.F, W = WLF.nj*7, loop = this.c === 'Idle' || this.c === 'Walk' || this.c === 'Run'; this.t += dt*this.sp; let u = this.t/c.d; u = loop ? u % 1 : Math.min(u, .9999); const x = u*c.n, i = Math.floor(x), f = x-i, a = i*W, b = a+W; for (let k = 0; k < W; k++) S[k] = F[a+k]+(F[b+k]-F[a+k])*f;
+  sample(dt) { const c = this.md.clips[this.c], S = this.s, F = c.F, W = this.md.nj*7, loop = this.c === 'Idle' || this.c === 'Walk' || this.c === 'Run'; this.t += dt*this.sp; let u = this.t/c.d; u = loop ? u % 1 : Math.min(u, .9999); const x = u*c.n, i = Math.floor(x), f = x-i, a = i*W, b = a+W; for (let k = 0; k < W; k++) S[k] = F[a+k]+(F[b+k]-F[a+k])*f;
     if (this.bf < 1) { this.bf = Math.min(1, this.bf+dt/this.fade); const w = smooth(0, 1, this.bf), O = this.o; for (let k = 0; k < W; k += 7) { const g = S[k]*O[k]+S[k+1]*O[k+1]+S[k+2]*O[k+2]+S[k+3]*O[k+3] < 0 ? -1 : 1; for (let q = 0; q < 7; q++) S[k+q] = O[k+q]*(1-w)+S[k+q]*w*(q < 4 ? g : 1); } if (this.bf >= 1) {} }
     const J = this.j; for (let k = 0, p = 0; k < W; k += 7, p += 16) { let X = S[k], Y = S[k+1], Z = S[k+2], w = S[k+3]; const l = 1/Math.sqrt(X*X+Y*Y+Z*Z+w*w); X *= l; Y *= l; Z *= l; w *= l; J[p] = 1-2*(Y*Y+Z*Z); J[p+1] = 2*(X*Y+Z*w); J[p+2] = 2*(X*Z-Y*w); J[p+4] = 2*(X*Y-Z*w); J[p+5] = 1-2*(X*X+Z*Z); J[p+6] = 2*(Y*Z+X*w); J[p+8] = 2*(X*Z+Y*w); J[p+9] = 2*(Y*Z-X*w); J[p+10] = 1-2*(X*X+Y*Y); J[p+12] = S[k+4]; J[p+13] = S[k+5]; J[p+14] = S[k+6]; J[p+15] = 1; } }
   pose(e, dt) {
     if (e.st === 'dead') { if (this.st !== 'dead') this.play('Death', 1.1, .1); if (this.push) { const q = Math.exp(-6*dt); e.x += this.push[0]*dt; e.z += this.push[1]*dt; this.push[0] *= q; this.push[1] *= q; L.collide(e, .3); } }
-    else if (e.st === 'atk') { if (this.st !== 'atk' || this.at > e.at) { const c = e.anim === 'leap' ? 'Leap' : e.anim === 'howl' ? 'Howl' : 'Bite'; this.play(c, WLF.clips[c].d/e.ad, .09, 1); } this.at = e.at; }
+    else if (e.st === 'atk') { if (this.st !== 'atk' || this.at > e.at) { const c = e.anim === 'leap' ? 'Leap' : e.anim === 'howl' ? 'Howl' : 'Bite'; this.play(c, this.md.clips[c].d/e.ad, .09, 1); } this.at = e.at; }
     else if (e.hit > 0 || e.stun > 0) { if (e.hit > this.hp || this.c !== 'Hit') this.play('Hit', e.stun > .4 ? .7 : 1.5, .06, 1); }
     else { const v = e.mv*e.sp/this.sc; if (e.mv > .62) this.play('Run', clamp(v/7.4, .62, 1.15), .16); else if (e.mv > .06) this.play('Walk', clamp(v/1.3, .8, 2.1), .18); else this.play('Idle', 1, .25); }
     this.st = e.st; this.hp = e.hit; if (hypot(e.x-P.x, e.z-P.z) < 27) this.sample(dt); M4.eul(this.m, e.x, 0, e.z, 0, e.a, 0, this.sc); }
-  eye(s) { const J = this.j, p = WLF.head*16, m = this.m, u = [-.357+s*.085, .30, .81], h = [0, 1, 2].map(i => J[p+i]*u[0]+J[p+4+i]*u[1]+J[p+8+i]*u[2]+J[p+12+i]); return [m[0]*h[0]+m[8]*h[2]+m[12], m[5]*h[1], m[2]*h[0]+m[10]*h[2]+m[14]]; }
+  eye(s) { const J = this.j, p = this.md.head*16, m = this.m, u = [-.357+s*.085, .30, .81], h = [0, 1, 2].map(i => J[p+i]*u[0]+J[p+4+i]*u[1]+J[p+8+i]*u[2]+J[p+12+i]); return [m[0]*h[0]+m[8]*h[2]+m[12], m[5]*h[1], m[2]*h[0]+m[10]*h[2]+m[14]]; }
+}
+// Król Kości: model z peleryną i świecącą kulą, animacje z pliku krol.json
+let KRL = null;
+function loadKing(o) { const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), clips = {}; for (const k in o.clips) { const c = o.clips[k]; clips[k] = { d: c.d, n: c.n, F: new Float32Array(b(c.f).buffer) }; } KRL = { nj: o.nj, head: o.head, hand: o.hand, orb: o.orb, eyes: o.eyes, clips, mesh: R.mesh(b(o.v).buffer, new Uint32Array(new Uint16Array(b(o.i).buffer))) }; FOES.king = KRL.mesh; }
+class KingRig extends WolfRig {
+  get md() { return KRL; }
+  constructor(k, sc) { super(k, 1); this.sc = 2.15*sc; }
+  shatter() {}
+  pose(e, dt) {
+    if (e.st === 'dead') { if (this.st !== 'dead') this.play('Death', 1, .12, 1); }
+    else if (e.st === 'atk') { if (this.st !== 'atk' || this.at > e.at) this.play({ cast: 'Cast', claw: 'Claw', sweep: 'Sweep' }[e.anim] || 'Swing', 0, .12, 1); this.at = e.at; const q = e.at/e.ad, h = e.ah; this.t = Math.min(.999, q < h ? q/h*.5 : .5+(q-h)/(1-h)*.5); }
+    else if ((e.hit > 0 || e.stun > 0) && e.rise <= 0) { if (e.hit > this.hp || this.c !== 'Hit') this.play('Hit', e.stun > .4 ? .6 : 1.4, .07, 1); }
+    else if (e.mv > .06) this.play('Walk', clamp(e.mv*e.sp/this.sc, .55, 1.6), .22); else this.play('Idle', 1, .3);
+    this.st = e.st; this.hp = e.hit; this.sample(dt); M4.eul(this.m, e.x, -Math.max(0, e.rise)*4.3, e.z, 0, e.a, 0, this.sc); }
+  at_(j, u) { const J = this.j, p = j*16, m = this.m, h = [0, 1, 2].map(i => J[p+i]*u[0]+J[p+4+i]*u[1]+J[p+8+i]*u[2]+J[p+12+i]); return [m[0]*h[0]+m[8]*h[2]+m[12], m[5]*h[1]+m[13], m[2]*h[0]+m[10]*h[2]+m[14]]; }
+  glow(e, big = 1) { const c = this.c === 'Cast' ? Math.sin(Math.PI*clamp(this.t, 0, 1)) : 0, k = 1+.12*Math.sin(time*3.1)+c*1.3, o = this.at_(KRL.hand, KRL.orb); if (o[1] < .1) return; R.spr(...o, .46*k, .46*k, 0, 0, .05*k, .42*k, .38*k, .15, 0, 1); addL(o[0], o[1], o[2], 7+c*4, [.5,1.65,1.5], big*(.7+c*.9)); if (Math.random() < .16+c*.5) FX.add({ x: o[0]+rnd(-.25,.25), y: o[1]+rnd(-.2,.3), z: o[2]+rnd(-.25,.25), vy: rnd(.3, 1), c: [.25,1.7,1.5], life: rnd(.6, 1.2), s0: .05, s1: .01, a: .8 });
+    for (const s of [-1, 1]) { const q = this.at_(KRL.head, KRL.eyes[s < 0 ? 0 : 1]); R.spr(...q, .06, .06, 0, 0, .15, 1.1, 1, .3, 0, 1); } }
 }

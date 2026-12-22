@@ -81,6 +81,7 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `demon.json`: model demonicznego rycerza
 - `goblin.json`: model goblina
 - `wilk.json`: model wilka z animacjami
+- `krol.json`: model Króla Kości z animacjami (na podstawie projektu 3D autora gry)
 - `ruiny.json`: ruiny obozowiska (miejsce startu i lobby)
 - `krainy.js`: dalsze miejsca głównej mapy i wilki
 - `ziemia.webp`: tekstury trawy, drogi, ściółki, bruku i skały

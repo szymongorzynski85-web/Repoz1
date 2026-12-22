@@ -10,7 +10,7 @@ const FILM = { t: 0, i: -1, on: false, end: null, act: [], ev: [], tor: [], king
   stop() { if (!this.on) return; this.on = false; this.clean(); this.world(SURF); if (this.king) { this.king.dispose(); this.king = null; } $('film').hidden = true; try { localStorage.setItem('siepacz_intro', 1); } catch (e) {} mode = 'title'; SND.battle(false); SND.scene('las'); fade = 0; fadeTo = 1; LOB.reset(); LOB.y = LOB.yaw = CAMP; const f = this.end; this.end = null; f?.(); },
   flame(x, z, p = 1.5, y = .45) { const t = { x, y, z, s: rnd(9), p, big: 1, camp: 1, c: [3.6,1.05,.22] }; SURF.torches.push(t); this.tor.push(t); },
   hero(c, x, z, a, clip = 'Idle', o = {}) { const h = { c, x, z, a, clip, sp: 0, rate: 1, gm: [M4.id(), M4.id(), M4.id()], w: M4.id(), ...o }, b = HM[c].body; b.capeSit = 0; b.guard = 0; b.clip = ''; b.play(clip, h.rate, .001, !/Att/.test(clip)); b.t = o.t0 || 0; b.update(0); this.act.push(h); return h; },
-  foe(k, x, z, a, sc, o = {}) { const b = ED[k], e = { k, b, x, z, a, sc, rig: b.wolf ? new WolfRig(k, sc) : new Rig(k, sc), st: 'idle', mv: 0, sp: b.sp, t2: rnd(9), hit: 0, stun: 0, fl: 0, dt: 0, at: 0, ad: 1, ah: .5, rise: 0, side: 1, hp: 1, max: 1, r: b.r, ...o }; foes.push(e); return e; },
+  foe(k, x, z, a, sc, o = {}) { const b = ED[k], e = { k, b, x, z, a, sc, rig: b.wolf ? new WolfRig(k, sc) : k === 'king' ? new KingRig(k, sc) : new Rig(k, sc), st: 'idle', mv: 0, sp: b.sp, t2: rnd(9), hit: 0, stun: 0, fl: 0, dt: 0, at: 0, ad: 1, ah: .5, rise: 0, side: 1, hp: 1, max: 1, r: b.r, ...o }; foes.push(e); return e; },
   step(dt) { if (this.wait) { if (!--this.wait) { this.king ||= this.hall(); this.world(SURF); this.next(); } return; } const s = SHOTS[this.i]; if (!s) return; this.t += dt; const t = this.t;
     while (this.ev.length && this.ev[0][0] <= t) this.ev.shift()[1](this); if (this.caps.length && this.caps[0][0] <= t) { const [, txt] = this.caps.shift(), e = $('fCap'); e.classList.toggle('on', !!txt); if (txt) e.textContent = txt; }
     if (this.camp) LOB.step(dt); for (const h of this.act) { const b = HM[h.c].body, t0 = b.t; h.x += Math.sin(h.a)*h.sp*dt; h.z += Math.cos(h.a)*h.sp*dt; b.update(dt); const f = h.sp && b.feet[h.clip]; if (f) { const p = t0 % f.d, q = b.t % f.d; for (const [u] of f.ev) if (q >= p ? u > p && u <= q : u > p || u <= q) { SND.sfx('stopa_'+(h.c === 'dem' ? 'pal' : h.c), .55); SND.sfx('grunt_ziemia', .4); } } }
@@ -61,11 +61,15 @@ const SHOTS = [
     step(f, dt) { if (Math.random() < dt*20) FX.add({ x: 149.8+rnd(-1.6,1.6), y: rnd(.1, 1), z: 150+rnd(-1.6,1.6), vy: rnd(1.2, 2.6), c: [2.2,.45,.06], life: rnd(1, 2), s0: .03, s1: .01, a: 1 }); },
     key: () => [151.4, 2.2, 152.4, 6, 1.7, .7, .45], cam: u => [mixV([151.9, 1.45, 151.1], [151.35, 1.95, 151.35], ez(u)), mixV([149.8, 1.5, 150], [149.85, 1.78, 150.05], ez(u)), .5] },
   // 6. Król Kości
-  { d: 7, hall: 1, in: .8, cap: [[.6, 'A pod zamkiem przebudził się Król Kości.'], [6.1, '']],
-    init(f) { SND.battle(false); SND.scene('lochy'); const r = L.boss, x = f.kx = (r.cx+.5)*C, z = f.kz = (r.y+.5)*C; f.k = f.foe('king', x, z+1.9, 0, 1, { rise: 1 }); for (const [a, b] of [[-3.2, 3.6], [3.2, 3.6], [-4.4, 5.8], [4.4, 5.8]]) f.foe('skel', x+a, z+b, a < 0 ? .5 : -.5, 1, { rise: 1 }); },
-    ev: [[.4, () => { shake = .5; SND.play('boom'); }], [3.6, f => { const e = f.k; e.st = 'atk'; e.anim = 'cast'; e.at = 0; e.ad = 3.4; e.ah = .3; SND.play('roar'); SND.play('boss'); shake = .9; ringFx(e.x, e.z, 7, [2,.2,.2]); FX.light(e.x, 1, e.z+3, 11, [1.7,.22,.2], 2.6); }]],
-    step(f, dt, t) { for (const e of foes) { const r0 = e.rise; e.rise = clamp(1-(t-(e === f.k ? .3 : 1.6))/1.7, 0, 1); if (r0 > 0 && Math.random() < dt*14) dust(e.x, e.z, 2); } },
-    key: f => [f.kx+2.5, 4.4, f.kz+6.5, 10, .75, .62, .66], cam: (u, t, f) => [mixV([f.kx+2.6, 1, f.kz+13], [f.kx+.8, 1.1, f.kz+10], ez(u)), [f.kx, 2+u*.35, f.kz+1.8], .62] },
+  { d: 4.6, hall: 1, in: .8, out: .01, cap: [[.6, 'A pod zamkiem przebudził się Król Kości.']],
+    init(f) { SND.battle(false); SND.scene('lochy'); const r = L.boss, x = f.kx = (r.cx+.5)*C, z = f.kz = (r.y+.5)*C; f.k = f.foe('king', x, z+2.4, 0, 1, { rise: 1 }); for (const [a, b] of [[-3.4, 3.6], [3.4, 3.6], [-4.6, 5.8], [4.6, 5.8]]) f.foe('skel', x+a, z+b, a < 0 ? .5 : -.5, 1, { rise: 1 }); },
+    ev: [[.4, () => { shake = .5; SND.play('boom'); }], [2.6, () => SND.play('portal')]],
+    step(f, dt, t) { for (const e of foes) { const r0 = e.rise; e.rise = clamp(1-(t-(e === f.k ? .3 : 1.5))/(e === f.k ? 2.3 : 1.7), 0, 1); if (r0 > 0 && Math.random() < dt*22) dust(e.x+rnd(-.8,.8), e.z+rnd(-.4,.8), 2); } },
+    key: f => [f.kx-3.2, 5.2, f.kz+7, 12, 1.5, 1.25, 1.15], cam: (u, t, f) => [mixV([f.kx+3, .9, f.kz+13.4], [f.kx+1.4, 1.1, f.kz+11.2], ez(u)), [f.kx, 2.15+u*.15, f.kz+2.4], .62] },
+  { d: 4, hall: 1, in: .01, cap: [[0, 'A pod zamkiem przebudził się Król Kości.'], [3.3, '']],
+    init(f) { f.k = f.foe('king', f.kx, f.kz+2.4, 0, 1); },
+    ev: [[.7, f => { const e = f.k; e.st = 'atk'; e.anim = 'cast'; e.at = 0; e.ad = 3.6; e.ah = .42; SND.play('roar'); SND.play('boss'); }], [2.1, f => { const e = f.k; shake = .9; SND.play('boom'); ringFx(e.x, e.z, 8, [.3,2.2,2]); FX.light(e.x+1, 4, e.z+2, 13, [.6,3.4,3], 1.6); }]],
+    key: f => [f.kx-2.6, 5.4, f.kz+6, 11, 1.5, 1.2, 1.1], cam: (u, t, f) => { const p = R.w < R.h; return [mixV([f.kx+.5, 2.7, f.kz+(p ? 6.4 : 6.6)], [f.kx+.9, 2.5, f.kz+(p ? 7.8 : 7.6)], ez(u)), [f.kx+.35, mixV([3.15], [3.5], ez(u))[0], f.kz+2.6], .56]; } },
   // 7. ruiny, ognisko, tytuł
   { d: 6.6, in: 1, far: 1.6, cap: [[.9, 'Czworo ocalałych spotkało się przy jednym ogniu.'], [5.6, '']],
     init(f) { SND.scene('las'); LOB.reset(); LOB.eye = [FIRE[0]+9, 3, FIRE[1]+9]; LOB.k = 0; f.camp = true; },
