@@ -4,7 +4,7 @@ import base64, hashlib, json, pathlib, re
 root = pathlib.Path(__file__).parent
 html = (root / 'index.html').read_text(encoding='utf-8')
 data = ''
-for name in ['models.json', 'elf.json', 'paladin.json', 'Light_Attack.wav', 'Heavy_Attack.wav', 'Critical_Attack.wav', 'ziemia.webp', *sorted(p.name for p in root.glob('Elf_*.mp3')), *sorted(p.name for p in root.glob('muz_*.mp3')), *sorted(p.name for p in root.glob('tlo_*.mp3'))]:
+for name in ['models.json', 'elf.json', 'paladin.json', 'dzwieki.json', 'ziemia.webp', *sorted(p.name for p in root.glob('Elf_*.mp3')), *sorted(p.name for p in root.glob('muz_*.mp3')), *sorted(p.name for p in root.glob('tlo_*.mp3'))]:
     raw = (root / name).read_bytes()
     text = raw.decode() if name.endswith('.json') else base64.b64encode(raw).decode()
     data += f'<script type="text/plain" id="f:{name}">{text}</script>\n'

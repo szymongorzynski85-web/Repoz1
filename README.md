@@ -76,7 +76,8 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `paladin.json`: model paladyna
 - `ziemia.webp`: tekstury trawy, drogi, ściółki, bruku i skały
 - `muz_*.mp3`, `tlo_*.mp3`: muzyka i odgłosy otoczenia (własne kompozycje, nagrane instrumentami z banku TimGM6mb, Tim Brechbill, GPL-2)
-- `*.wav`, `Elf_*.mp3`: dźwięki bohaterów
+- `dzwieki.json`: odgłosy walki, łupów i kroków (własne, MP3 w base64)
+- `Elf_*.mp3`: dźwięki łuczniczki
 
 ## Autorzy modeli
 
