@@ -262,13 +262,13 @@ const R = {
     // --- scena
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.gr);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.rt.ms); gl.viewport(0, 0, this.w, this.h); gl.clearColor(E.fog[0], E.fog[1], E.fog[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (!this.white) this.white = this.tex2(); const mp = dyn.find(d => d.mesh.map)?.mesh; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, mp ? mp.map : this.white); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mp ? mp.nmap : this.white); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shT);
+    if (!this.white) this.white = this.tex2(); let mp = dyn.find(d => d.mesh.map)?.mesh; const maps = m => { if (!m.map || (mp && mp.map === m.map)) return; mp = m; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, m.map); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, m.nmap); }; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, mp ? mp.map : this.white); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mp ? mp.nmap : this.white); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shT);
     for (const k of [0, 1]) { const p = k ? this.pK : this.pS; gl.useProgram(p.p); gl.uniform1i(p.uTex, 0); gl.uniform1i(p.uSh, 1); gl.uniform1i(p.uMap, 2); gl.uniform1i(p.uNMap, 3); gl.uniform1i(p.uGr, 4); gl.uniformMatrix4fv(p.uVP, false, this.VP); gl.uniformMatrix4fv(p.uSM, false, this.SM);
       gl.uniform3fv(p.uEye, this.eye); gl.uniform3fv(p.uCut, foc); gl.uniform3fv(p.uSun, L); gl.uniform3fv(p.uSunC, E.sunC); gl.uniform3fv(p.uSky, E.sky); gl.uniform3fv(p.uGnd, E.gnd); gl.uniform3fv(p.uFog, E.fog); gl.uniform2fv(p.uFogR, E.fogR); gl.uniform1f(p.uTime, E.time);
       gl.uniform4fv(p.uLP, E.lp); gl.uniform3fv(p.uLC, E.lc); gl.uniform1i(p.uNL, E.nl); gl.uniform3fv(p.uLava, E.lava);
       if (!k) { gl.uniform1f(p.uStat, 1); gl.uniform1f(p.uRim, 0); gl.uniform1f(p.uDis, 0); gl.uniform3f(p.uFlash, 0, 0, 0); gl.uniform3f(p.uGlow, 0, 0, 0); gl.uniformMatrix4fv(p.uM, false, this.I); for (const m of stat) this.draw(m); }
       gl.uniform1f(p.uStat, 0);
-      for (const d of dyn) if (!!d.j == !!k) { gl.uniformMatrix4fv(p.uM, false, d.m); if (k) gl.uniformMatrix4fv(p.uJ, false, d.j); gl.uniform1f(p.uDis, d.dis || 0); gl.uniform1f(p.uRim, d.rim || 0); gl.uniform3fv(p.uFlash, d.flash || E.zero); gl.uniform3fv(p.uGlow, d.glow || E.zero); this.draw(d.mesh); } }
+      for (const d of dyn) if (!!d.j == !!k) { gl.uniformMatrix4fv(p.uM, false, d.m); if (k) gl.uniformMatrix4fv(p.uJ, false, d.j); gl.uniform1f(p.uDis, d.dis || 0); gl.uniform1f(p.uRim, d.rim || 0); gl.uniform3fv(p.uFlash, d.flash || E.zero); gl.uniform3fv(p.uGlow, d.glow || E.zero); maps(d.mesh); this.draw(d.mesh); } }
     // --- efekty GLB (addytywnie) i cząstki
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     if (this.ns) { const p = this.pP, V = this.V; gl.useProgram(p.p); gl.uniform1i(p.uTex, 0); gl.uniform1f(p.uTime, E.time); gl.uniformMatrix4fv(p.uVP, false, this.VP); gl.uniform3f(p.uR, V[0], V[4], V[8]); gl.uniform3f(p.uU, V[1], V[5], V[9]);
@@ -348,6 +348,8 @@ class Orc { // bohater z modelu GLB
   }
   // tekstury tylko wybranej postaci trzymamy w pamięci karty graficznej
   gpu(on) { const g = this.g; if (!g.img || !!this.map === on) return; if (on) { this.map = R.tex2(g.img[0]); this.nmap = R.tex2(g.img[1]); } else { R.gl.deleteTexture(this.map); R.gl.deleteTexture(this.nmap); this.map = this.nmap = null; } for (const m of this.tm) { m.map = this.map; m.nmap = this.nmap; } }
+  // kolejny osobnik z tego samego modelu: wspólna siatka i animacje, własna poza
+  copy() { const c = Object.create(this); c.pose = mkPose(this.g); c.old = mkPose(this.g); c.tmp = M4.id(); c.world = Array.from({ length: this.g.N }, M4.id); c.pal = new Float32Array(24*16); c.joint = {}; this.joints.forEach(j => c.joint[this.g.J.nodes[j].name] = c.world[j]); c.leg = this.leg.map(l => ({ ...l, F: M4.id() })); c.nar = { w: 0, sep: 1, sw: 0 }; c.clip = ''; c.play('Idle', 1, .001); c.bf = 1; c.t = rnd(4); c.update(0); return c; }
   play(name, sp = 1, fade = .14, loop = true) { if (this.clip === name && loop) { this.sp = sp; return; } this.old.T.set(this.pose.T); this.old.Q.set(this.pose.Q); this.old.S.set(this.pose.S); this.clip = name; this.t = 0; this.sp = sp; this.loop = loop; this.bf = 0; this.fade = fade; }
   update(dt) { const g = this.g, c = g.clips[this.clip]; this.t += dt*this.sp; let t = this.t; if (this.loop) t = t % (c.dur-1/60); else t = Math.min(t, c.dur-1/60);
     sampleClip(g, c, Math.max(t, 1/60), this.pose); if (this.bf < 1) { this.bf = Math.min(1, this.bf+dt/this.fade); const f = 1-smooth(0, 1, this.bf); if (f > 0) blendPose(this.pose, this.old, f); }

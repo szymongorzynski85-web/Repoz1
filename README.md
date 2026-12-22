@@ -76,6 +76,7 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `models.json`: model orka i efekty ataków (GLB w base64)
 - `elf.json`: model elfki i efekty jej strzał
 - `paladin.json`: model paladyna
+- `goblin.json`: model goblina
 - `ziemia.webp`: tekstury trawy, drogi, ściółki, bruku i skały
 - `muz_*.mp3`, `tlo_*.mp3`: muzyka i odgłosy otoczenia (własne kompozycje, nagrane instrumentami z banku TimGM6mb, Tim Brechbill, GPL-2)
 - `dzwieki.json`: odgłosy walki, łupów i kroków (własne, MP3 w base64)
@@ -84,5 +85,7 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 ## Autorzy modeli
 
 Paladyn: ["The Forgotten Knight"](https://sketchfab.com/3d-models/the-forgotten-knight-d14eb14d83bd4e7ba7cbe443d76a10fd), autor dark_igorek, licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model zmieniony: uproszczona siatka, nowy szkielet i animacje, połączone tekstury, usunięta podstawka z różami.
+
+Goblin: ["[Rigged] Goblin - Dark Fantasy Creature"](https://sketchfab.com/3d-models/rigged-goblin-dark-fantasy-creature-afa5acde50cf48eeb9c0150be7688720), autor Anton 3D, licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model zmieniony: uproszczona siatka, nowy szkielet, dodane animacje i przepaska.
 
 Zapis gry trafia do `localStorage` przeglądarki.

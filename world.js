@@ -137,6 +137,17 @@ function buildFoes() {
   const ch = (g, open) => { g.mat([.15,.08,.04], .8, 0, 0, 4); g.box(0, 0, 0, 1.05, .5, .68); g.mat([.42,.28,.09], .35, .85); for (const x of [-.46, 0, .46]) g.box(x, -.005, 0, .1, .52, .71); g.box(0, .42, 0, 1.08, .08, .71); if (!open) { g.mat([.15,.08,.04], .8, 0, 0, 4); g.cyl(-.52, .5, 0, .34, .34, 1.04, 12, 0, 0, -Math.PI/2); g.mat([.42,.28,.09], .35, .85); for (const x of [-.51, -.05, .41]) g.cyl(x, .5, 0, .36, .36, .1, 12, 0, 0, -Math.PI/2); g.box(0, .36, .35, .18, .24, .06); } else { g.mat([.15,.08,.04], .8, 0, 0, 4); g.box(0, .5, -.4, 1.05, .6, .16, 0, -.35); g.mat([1,.65,.15], .4, .5, .25); g.sph(0, .46, 0, .42, .1, .26, 9); } };
   pr('chest', g => ch(g, false)); pr('open', g => ch(g, true));
 }
+let GOB = null; // model goblina, wczytywany przy starcie
+class GobRig { // goblin: animacje z modelu zamiast proceduralnych
+  constructor(k, sc) { this.k = k; this.sc = sc*.6; this.b = GOB.copy(); this.j = this.b.pal; this.m = M4.id(); this.fly = null; this.hp = 0; }
+  shatter(dx, dz, f) { this.push = [dx*f*1.5, dz*f*1.5]; }
+  pose(e, dt) { const b = this.b;
+    if (e.st === 'dead') { if (this.st !== 'dead') b.play('Death', 1.5, .1, false); if (this.push) { const q = Math.exp(-6*dt); e.x += this.push[0]*dt; e.z += this.push[1]*dt; this.push[0] *= q; this.push[1] *= q; L.collide(e, .3); } }
+    else if (e.st === 'atk') { if (this.st !== 'atk' || this.at > e.at) { const big = this.k === 'gobw' || Math.random() < .3, h = big ? .8 : .317; b.clip = ''; b.play(big ? 'Heavy_Attack' : 'Light_Attack', h/(e.ad*e.ah), .09, false); } this.at = e.at; }
+    else if (e.hit > 0 || e.stun > 0) { if (e.hit > this.hp || b.clip !== 'Hit') { if (e.hit > this.hp) b.clip = ''; b.play('Hit', e.stun > .4 ? .9 : 1.7, .06, false); } }
+    else { const v = e.mv*e.sp, run = e.mv > .6; if (e.mv > .06) b.play(run ? 'Run' : 'Walk', clamp(v/((run ? 5 : 2.4)*this.sc/.62), .7, 1.9), .16); else b.play('Idle', 1, .22); }
+    this.st = e.st; this.hp = e.hit; if (hypot(e.x-P.x, e.z-P.z) < 26) b.update(dt); M4.eul(this.m, e.x, 0, e.z, 0, e.a, 0, this.sc); }
+}
 class Rig { // proceduralne animowanie wrogów
   constructor(k, scale) { this.k = k; this.d = DIM[k]; this.sc = this.d.sc*scale; this.w = Array.from({ length: 11 }, M4.id); this.j = new Float32Array(24*16); this.m = M4.id(); this.t = M4.id(); this.r = new Float32Array(33); this.ph = rnd(9); this.fly = null; }
   shatter(dx, dz, f) { this.fly = this.w.map(() => ({ x: 0, y: 0, z: 0, vx: dx*rnd(.4, 1)*f+rnd(-2, 2), vy: rnd(1.5, 5), vz: dz*rnd(.4, 1)*f+rnd(-2, 2), a: 0, va: rnd(-9, 9) })); this.base = this.w.map(m => m.slice()); }
