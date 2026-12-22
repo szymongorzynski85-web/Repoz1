@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Siepacz: Krypta Popiołów</title>
+<meta name="claude:search" content="Mroczna gra action RPG 3D w stylu Diablo, po polsku. Gracz prowadzi orka z toporem przez losowe podziemia, walczy ze szkieletami, ghulami, kultystami i bossami, zbiera łupy, rozwija cechy i umiejętności. Widok izometryczny, pochodnie, krew i mgła. Działa myszą, klawiaturą i dotykiem. Dark hack and slash dungeon crawler with an orc hero.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Grenze+Gotisch:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#e9dfc9;--mut:#a3967f;--bg:#0b0808;--pan:#141010;--ln:#3a2c22;--blood:#a81c14;--amb:#d99a43;--t:"Grenze Gotisch","UnifrakturCook","Palatino Linotype",serif;--b:"Alegreya","Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#050404;color:var(--ink);font:500 16px/1.4 var(--b);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{display:block}#gl,#ov{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#ov{pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;display:block}h1,h2,h3,p,ul{margin:0;padding:0}small{font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* HUD */
+#hud{display:none}.play #hud{display:block}#hud>*{position:fixed;z-index:2}
+.orb{width:128px;height:128px;border-radius:50%;overflow:hidden;background:#080506;border:5px solid #2b211b;box-shadow:0 0 0 2px #0a0706,0 0 0 4px #5a4330,0 8px 24px #000,inset 0 0 22px #000}
+.orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 24%,#fff5 0,#fff1 14%,#0000 34%),radial-gradient(circle,#0000 55%,#000b)}
+.orb div{position:absolute;inset:0;transition:transform .2s}#hpF{background:radial-gradient(circle at 50% 20%,#e0322a,#8e0f0d 45%,#360303)}#rgF{background:radial-gradient(circle at 50% 20%,#f0a030,#a1480b 48%,#3b1202)}
+.orb span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:17px;z-index:1;text-shadow:0 1px 4px #000,0 0 3px #000}
+#hpO{left:calc(50% - 372px);bottom:16px}#rgO{right:calc(50% - 372px);bottom:16px}
+#skills{left:50%;bottom:32px;transform:translateX(-50%);display:flex;gap:8px;padding:9px;background:linear-gradient(#241b16,#110c0a);border:1px solid #5a4330;box-shadow:0 6px 24px #000}
+.sk{position:relative;width:62px;height:62px;display:grid;place-items:center;background:radial-gradient(#33241b,#150e0b);border:1px solid #6b5038;color:#ecd9b4}.sk::before{content:"";position:absolute;inset:0;border-radius:inherit;background:conic-gradient(#000c var(--cd,0%),#0000 0)}
+.sk i{position:absolute;inset:0;display:grid;place-items:center;font:700 22px var(--b);text-shadow:0 0 5px #000,0 0 5px #000}.sk kbd{position:absolute;left:4px;bottom:1px;font:700 13px var(--b);color:var(--mut)}.sk b{position:absolute;right:4px;top:0;font-size:16px;text-shadow:0 0 4px #000}.sk.off>svg{opacity:.32}.sk.dn,.sk:active{background:radial-gradient(#6b2a18,#2a0f0a)}#s_pot>svg{color:#ec5a4a}
+#xp{left:calc(50% - 220px);bottom:14px;width:440px;height:9px;background:#0b0808;border:1px solid #5a4330}#xpF{height:100%;width:0;background:#c9a24a}
+#top{left:16px;top:14px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 4px #000;max-width:min(52vw,330px)}#lvT{font:800 25px/1 var(--t)}#top .g{color:#e8c25a;font-weight:700}#quest{margin-top:8px;line-height:1.25}#quest b,#quest span{display:block}#quest span{color:var(--mut);font-size:15px}#buffs{color:#ef8a4a;font-weight:700;font-size:15px}
+#map{right:14px;top:14px;width:172px;height:172px;border-radius:50%;background:#070505b8;border:3px solid #3f2f24;box-shadow:0 0 0 1px #0a0706,0 4px 18px #000;cursor:pointer}#map.big{width:min(86vw,480px);height:min(86vw,480px)}
+#tools{right:14px;top:198px;display:flex;gap:8px}#tools button{position:relative;width:48px;height:48px;display:grid;place-items:center;background:#17100dd9;border:1px solid #5a4330}#bInv.new::after,#bInv.pts::after{content:"";position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:#ef7a26;box-shadow:0 0 8px #ef7a26}
+#boss{left:50%;top:18px;transform:translateX(-50%);width:min(44vw,480px);text-align:center;text-shadow:0 0 6px #000}#bossN{font:800 24px/1.1 var(--t)}#boss div{margin-top:5px;height:14px;background:#0b0606;border:2px solid #4b3527}#bossF{display:block;height:100%;background:linear-gradient(#d2281c,#6d0d09)}
+#ctx{left:50%;bottom:128px;transform:translateX(-50%);padding:11px 20px;background:#1d120dee;border:1px solid var(--amb);font-weight:700;font-size:18px;white-space:nowrap}#ctx kbd{font:700 14px var(--b);color:#17100d;background:var(--amb);padding:1px 7px;margin-right:9px}
+#ban{left:0;right:0;top:23%;text-align:center;pointer-events:none;opacity:0;text-shadow:0 2px 14px #000,0 0 4px #000;padding:0 18px}#ban.on{animation:ban 3.8s both}#ban b{display:block;font:800 clamp(36px,7vw,62px)/1 var(--t);color:#f0dfbd}#ban span{display:block;margin:8px auto 0;font-size:18px;max-width:34em}@keyframes ban{0%{opacity:0;transform:scale(1.07)}14%,74%{opacity:1;transform:none}100%{opacity:0}}
+#toast{left:50%;bottom:190px;transform:translateX(-50%);font-weight:700;font-size:18px;text-shadow:0 0 5px #000,0 0 5px #000;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;width:min(90vw,480px)}#toast.on{opacity:1}
+#joy{display:none;left:26px;bottom:44px;width:120px;height:120px;border-radius:50%;border:2px solid #d9b98055;background:#0005;pointer-events:none;opacity:.6}#nub{position:absolute;left:34px;top:34px;width:48px;height:48px;border-radius:50%;background:radial-gradient(#8a6a49,#3b2a1d);border:1px solid #c49e6b}
+/* dotyk */
+.touch #joy{display:block}.touch .sk kbd,.touch #ctx kbd{display:none}
+.touch .orb{width:76px;height:76px;top:12px;bottom:auto;border-width:3px}.touch .orb span{font-size:14px}.touch #hpO{left:12px}.touch #rgO{left:98px;right:auto}
+.touch #top{top:98px;left:14px}.touch #map{width:116px;height:116px;top:12px;right:12px}.touch #map.big{width:min(86vw,440px);height:min(86vw,440px)}.touch #tools{top:138px;right:12px}
+.touch #skills{left:auto;right:0;bottom:16px;transform:none;display:block;width:224px;height:234px;background:none;border:0;box-shadow:none;padding:0;pointer-events:none}.touch .sk{position:absolute;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(#33241be6,#150e0bd9);box-shadow:0 3px 12px #0009}
+.touch #s_light{width:92px;height:92px;right:16px;bottom:14px}.touch #s_light>svg{width:44px;height:44px}.touch #s_heavy{right:120px;bottom:10px}.touch #s_crit{right:104px;bottom:80px}.touch #s_dash{right:34px;bottom:118px}.touch #s_roar{right:110px;bottom:154px;width:54px;height:54px}.touch #s_pot{right:172px;bottom:104px;width:52px;height:52px}
+.touch #xp{left:0;bottom:0;width:100%;height:7px;border-width:1px 0 0}.touch #ctx{bottom:264px}.touch #toast{bottom:322px}.touch #boss{top:204px;width:min(84vw,460px)}
+@media(orientation:landscape) and (max-height:520px){.touch #boss{top:12px;width:34vw}.touch #ctx{bottom:24px}.touch #toast{bottom:84px}}
+@media(max-width:860px){body:not(.touch) .orb{width:84px;height:84px;bottom:112px}body:not(.touch) #hpO{left:12px}body:not(.touch) #rgO{right:12px}body:not(.touch) #skills{gap:4px;padding:6px}body:not(.touch) .sk{width:min(62px,14vw)}body:not(.touch) #ctx{bottom:206px}#xp{left:5%;width:90%}}
+/* ekrany */
+.ov{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;background:#050303c9}
+.pan{width:min(100%,760px);max-height:100%;overflow:auto;background:linear-gradient(#1b1411,#100b0a);border:1px solid #6b5038;box-shadow:inset 0 0 0 4px #0c0807,inset 0 0 0 5px var(--ln),0 20px 60px #000;padding:20px;user-select:none}.pan.s{width:min(100%,430px)}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}.hd h2,.pan h2{font:800 32px/1.05 var(--t);flex:1}.x{width:44px;height:44px;border:1px solid var(--ln);font-size:24px;line-height:1}
+.btn{min-height:46px;padding:8px 18px;background:linear-gradient(#a3231a,#64100b);border:1px solid #cf5a3c;font-weight:700;font-size:17px;color:#ffeeda}.btn.q{background:linear-gradient(#33261d,#1c140f);border-color:#6b5038;color:var(--ink)}.btn:hover{filter:brightness(1.18)}.btn:disabled{opacity:.35;cursor:default;filter:none}
+.col{display:flex;flex-direction:column;gap:10px}.col .btn span{margin-left:8px}.col .btn{display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pan h3{font:700 19px/1.25 var(--b);margin-bottom:4px}
+.tabs{display:flex;gap:6px;flex:1}.tabs button{padding:8px 14px;min-height:44px;font:800 23px/1 var(--t);color:var(--mut);border-bottom:3px solid #0000;white-space:nowrap}@media(max-width:420px){.tabs button{font-size:20px;padding:8px}}.tabs .on{color:var(--ink);border-color:var(--blood)}
+.eq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.eq>div{text-align:center}.slot{width:100%;aspect-ratio:1;max-height:66px;display:grid;place-items:center;background:#0b0807;border:1px solid #3a2c22;color:var(--mut)}.slot em{opacity:.28}.slot.sel{outline:2px solid #f0dfbd;outline-offset:1px}
+.r0{color:#b9b2a3!important;border-color:#5d564a!important}.r1{color:#8ea9f3!important;border-color:#4460ad!important;background:#0c1122!important}.r2{color:#e8c94e!important;border-color:#94791c!important;background:#1a1505!important}.r3{color:#ef7a26!important;border-color:#b9530e!important;background:#211004!important}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:16px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:12px;color:var(--mut);font-size:15px}.stats b{color:var(--ink)}
+.det{min-height:190px;background:#0b0807;border:1px solid var(--ln);padding:13px}.det ul,.it ul{list-style:none;margin:7px 0 0}.big{font-size:21px}.leg{color:#ef9a56;margin-top:6px}.up{color:#8fc46a}.dn{color:#dd6a55}.mut{color:var(--mut)}
+.ln{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #2a1f18}.ln>div{flex:1}.ln small{display:block;line-height:1.25}.ln .btn{flex:none}.plus{width:46px;padding:0;font-size:24px}.si{flex:none;width:44px;height:44px;display:grid;place-items:center;background:#0b0807;border:1px solid var(--ln);color:#ecd9b4}
+@media(max-width:620px){.two{grid-template-columns:minmax(0,1fr);gap:12px}.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.eq{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.eq small{display:none}.det{min-height:0}.pan{padding:15px}.ln .btn:not(.plus){padding:8px 11px}}
+#title{background:linear-gradient(90deg,#040303e0,#04030366 42%,#0000 66%);justify-content:flex-start;padding:6vw}#title>div{width:min(100%,430px)}#title h1{font:800 clamp(70px,11vw,132px)/.8 var(--t);color:#eadcc0;text-shadow:0 4px 30px #000}#title h1 small{display:block;font:600 clamp(28px,4vw,44px)/1 var(--t);color:#c4513a;margin-top:14px}#title p{margin:18px 0 24px;font-size:18px;text-shadow:0 1px 6px #000}#title .snd{width:48px;height:48px;display:grid;place-items:center;border:1px solid #6b5038;background:#120c0acc}
+@media(orientation:portrait){#title{background:linear-gradient(#040303cc,#0000 34%,#0000 48%,#040303f2 78%);align-items:stretch;padding:42px 22px 26px}#title>div{display:flex;flex-direction:column;width:100%}#title h1{flex:1;font-size:clamp(76px,24vw,130px)}#title p{margin:0 0 14px}}
+#dead h2{font-size:58px;color:#c3271b;text-align:center}#dead,#win{text-align:center}#dead p,#win p{margin:10px 0 18px}#keys{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:14px 0;font-size:15px;color:var(--mut)}#keys b{color:var(--ink)}.touch #keys{display:none}.tk{display:none}.touch .tk{display:block;margin:12px 0;color:var(--mut)}
+#load{background:#050303;flex-direction:column;gap:16px}#load b{font:800 64px/1 var(--t)}#load div{width:min(70vw,320px);height:8px;border:1px solid #5a4330}#ldF{display:block;height:100%;width:0;background:var(--blood)}#ldT{max-width:32ch;text-align:center;color:var(--mut)}
+</style></head><body>
+<canvas id="gl" aria-label="Widok gry"></canvas><canvas id="ov" aria-hidden="true"></canvas>
+<div id="hud">
+ <div id="joy"><div id="nub"></div></div>
+ <div id="top"><div id="lvT">Poziom 1</div><div class="g"><span id="gold">0</span> zł</div><div id="quest"></div><div id="buffs"></div></div>
+ <canvas id="map" role="button" aria-label="Mapa, dotknij aby powiększyć"></canvas>
+ <div id="tools"><button id="bInv" aria-label="Ekwipunek i rozwój" title="Ekwipunek (I), rozwój (C)"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 8c-4 3-5 12-2 13h12c3-1 2-10-2-13H8ZM8 8 6 4l3 1 3-2 3 2 3-1-2 4"/></svg></button><button id="bMenu" aria-label="Menu" title="Menu (Esc)"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+ <div id="boss" hidden><span id="bossN"></span><div><i id="bossF"></i></div></div>
+ <div class="orb" id="hpO" role="meter" aria-label="Życie" aria-valuemin="0" aria-valuemax="100"><div id="hpF"></div><span id="hpT"></span></div>
+ <div class="orb" id="rgO" role="img" aria-label="Furia"><div id="rgF"></div><span id="rgT"></span></div>
+ <div id="skills"></div><div id="xp"><div id="xpF"></div></div>
+ <button id="ctx" hidden><kbd>E</kbd><span id="ctxT"></span></button>
+ <div id="ban" role="status"></div><div id="toast" role="status"></div>
+</div>
+<div class="ov" id="load"><b>Siepacz</b><div><i id="ldF"></i></div><span id="ldT">Zejście do krypty</span></div>
+<div class="ov" id="title" hidden><div><h1>Siepacz<small>Krypta Popiołów</small></h1><p>Twój klan spłonął. Topór ocalał. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.</p><div class="col"><button class="btn" id="bCont" hidden>Kontynuuj</button><button class="btn" id="bNew">Nowa gra</button><button class="snd" aria-label="Dźwięk"></button></div></div></div>
+<div class="ov" id="inv" hidden><div class="pan"><div class="hd"><div class="tabs" role="tablist"><button id="tEq" role="tab">Ekwipunek</button><button id="tCh" role="tab">Rozwój</button></div><button class="x" aria-label="Zamknij">×</button></div><div id="invB"></div></div></div>
+<div class="ov" id="shop" hidden><div class="pan"><div class="hd"><h2>Ślepy Handlarz</h2><b id="shopG" style="color:#e8c25a"></b><button class="x" aria-label="Zamknij">×</button></div><div id="shopB"></div></div></div>
+<div class="ov" id="menu" hidden><div class="pan s"><div class="hd"><h2>Pauza</h2><button class="x" aria-label="Zamknij">×</button></div>
+ <div id="keys"><b>WASD / klik</b><span>ruch</span><b>LPM / J</b><span>Cięcie, buduje Furię</span><b>PPM / K</b><span>Rozłupanie</span><b>1 / L</b><span>Miażdżenie</span><b>Spacja</b><span>Szarża, unik</span><b>2 / R</b><span>Ryk krwi</span><b>Q</b><span>mikstura</span><b>E</b><span>użyj</span><b>I, C, M</b><span>ekwipunek, rozwój, mapa</span></div>
+ <p class="tk">Lewy kciuk prowadzi orka, prawy walczy. Przytrzymaj duży przycisk, żeby ciąć bez przerwy. Szarżą unikniesz ciosów zapowiedzianych kręgiem na ziemi.</p>
+ <div class="col"><button class="btn" id="bBack">Wróć do gry</button><button class="btn q snd" data-t="1"></button><button class="btn q" id="bFs">Pełny ekran</button><button class="btn q" id="bQuit">Zapisz i wyjdź</button></div></div></div>
+<div class="ov" id="dead" hidden><div class="pan s"><h2>Zginąłeś</h2><p>Krypta zabrała dziesiątą część twojego złota. Ekwipunek i doświadczenie zostają, a piętro ułoży się na nowo.</p><div class="col"><button class="btn" id="bRes">Powstań</button></div></div></div>
+<div class="ov" id="win" hidden><div class="pan s"><h2>Król Kości nie żyje</h2><p>Kły twoich braci wracają do klanu. Pod tronem widać jednak kolejne schody.</p><p id="winS"></p><div class="col"><button class="btn" id="bWin">Graj dalej</button></div></div></div>
+<script src="engine.js"></script><script src="world.js"></script><script src="game.js"></script><script src="ui.js"></script>
+</body></html>
