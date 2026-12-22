@@ -39,7 +39,7 @@ const offhand = () => HC.nosh ? { s: 'off', r: 0, n: HC.off[1][0], l: 1, a: { dm
 const fixSave = h => { if (!('off' in h.eq)) h.eq.off = offhand(); h.sk.block ||= 1; if (!h.reach) { const d = h.depth || 1; h.loc = null; h.done = d > 2 ? { pod: 1 } : {}; h.reach = d > 2 ? { pod: 1, loch: d-1 } : { pod: d }; } return h; }; // starsze zapisy
 const newHero = () => ({ v: 1, cls: HERO, lvl: 1, xp: 0, pts: 0, tp: 0, st: { str: 5, vit: 5, dex: 5, spi: 5 }, sk: { light: 1, heavy: 1, crit: 1, dash: 1, roar: 1, block: 1 }, gold: 40, pot: 3, inv: [], eq: { axe: { s: 'axe', r: 0, n: HC.start[0], l: 1, b: HC.start.slice(1), a: {}, id: 1 }, off: offhand(), helm: null, armor: { s: 'armor', r: 0, n: 'Skórzany kaftan', l: 1, b: 6, a: {}, id: 2 }, boots: null, amulet: null, ring: null }, loc: null, done: {}, reach: {}, skt: 0, depth: 1, best: 1, kills: 0, time: 0, won: false, id: 3 });
 const KEY = (c = HERO) => c === 'orc' ? 'siepacz_save_v1' : 'siepacz_save_'+c; // osobny zapis dla każdej postaci
-const save = () => { try { localStorage.setItem(KEY(), JSON.stringify(H)); } catch (e) {} };
+const save = () => { try { H.kiedy = Date.now(); localStorage.setItem(KEY(), JSON.stringify(H)); return true; } catch (e) { return false; } };
 const loadSave = () => { try { const h = JSON.parse(localStorage.getItem(KEY())); return h && h.v === 1 && h.eq ? fixSave(h) : null; } catch (e) { return null; } };
 const need = l => Math.round(70*Math.pow(l, 1.55)+30*l);
 function stat(k) { let s = 0; for (const e in H.eq) if (H.eq[e]) s += H.eq[e].a[k] || 0; return s; }
