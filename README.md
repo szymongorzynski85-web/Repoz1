@@ -1,4 +1,6 @@
-# Siepacz: Krypta Popiołów
+# Krew i Stal
+
+<img src="ikona.png" width="160" alt="Ikona gry: zakrwawiony topór">
 
 Mroczne action RPG 3D w stylu Diablo, grywalne w przeglądarce na komputerze i telefonie. Własny silnik WebGL 2, bez zewnętrznych bibliotek.
 
@@ -11,6 +13,8 @@ Mroczne action RPG 3D w stylu Diablo, grywalne w przeglądarce na komputerze i t
 Projekt jest w katalogu `android/` (Android 8.0 lub nowszy). GitHub Actions buduje APK, testuje go na emulatorze i umieszcza w [wydaniu `android`](../../releases/tag/android).
 
 Aplikacja przy starcie porównuje swój numer z `wersja.json` na gałęzi `main` i sama pobiera nowszy `Siepacz.html`. Żeby wydać aktualizację gry: zmień pliki, uruchom `python3 build.py` i wyślij commit. Zapis gracza zostaje.
+
+Przycisk „Przenieś zapis gry” na ekranie tytułowym kopiuje postępy między aplikacjami i przeglądarką.
 
 ### Wersja z osobnymi plikami
 

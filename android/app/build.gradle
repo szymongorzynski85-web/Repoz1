@@ -6,11 +6,11 @@ android {
     namespace 'pl.siepacz.gra'
     compileSdk 35
     defaultConfig {
-        applicationId 'pl.siepacz.gra'
+        applicationId 'pl.krewistal.gra'
         minSdk 26
         targetSdk 34
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
-        versionName '1.1'
+        versionName '1.2'
     }
     buildTypes { release { signingConfig signingConfigs.debug } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

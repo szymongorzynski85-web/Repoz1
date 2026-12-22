@@ -1,6 +1,8 @@
 package pl.siepacz.gra;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
@@ -35,6 +37,11 @@ public class MainActivity extends Activity {
     private final class Most {
         @JavascriptInterface public String wersja() { return wersja.nazwa; }
         @JavascriptInterface public void gotowe() { Log.i("Siepacz", "GOTOWE " + wersja.numer); akt.gotowe(wersja); runOnUiThread(() -> { if (stan.isEmpty()) sprawdz(); else pokaz(stan); }); }
+        @JavascriptInterface public String schowek() {
+            ClipData c = getSystemService(ClipboardManager.class).getPrimaryClip();
+            return c == null || c.getItemCount() == 0 ? "" : String.valueOf(c.getItemAt(0).coerceToText(MainActivity.this));
+        }
+        @JavascriptInterface public void kopiuj(String t) { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Zapis gry", t)); }
         @JavascriptInterface public void sprawdz() { runOnUiThread(MainActivity.this::sprawdz); }
         @JavascriptInterface public void zastosuj() { runOnUiThread(() -> { stan = "aktualna"; uruchom(); }); }
     }

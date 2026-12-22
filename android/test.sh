@@ -15,9 +15,9 @@ sleep 15
 N=$(grep -o '"numer": [0-9]*' wersja.json | grep -o '[0-9]*')
 czekaj() { for _ in $(seq 120); do adb logcat -d -s Siepacz | grep -q "$1" && { echo "OK: $1"; return; }; sleep 2; done
   echo "BLAD: brak $1"; adb logcat -d | grep -iE 'siepacz|chromium|AndroidRuntime' | tail -60; adb exec-out screencap -p > ekran.png; exit 1; }
-start() { adb logcat -c; adb shell am force-stop pl.siepacz.gra; adb shell am start -W -n pl.siepacz.gra/.MainActivity | grep -E 'Status|TotalTime'; }
-echo "== wydanie"; adb install -r Siepacz.apk | tail -1; start; czekaj "GOTOWE $N"
-echo "== stara wersja aktualizuje sie z GitHuba"; adb uninstall pl.siepacz.gra; adb install -r stara.apk | tail -1; start; czekaj "GOTOWE 0"; czekaj "POBRANO $N"
+start() { adb logcat -c; adb shell am force-stop pl.krewistal.gra; adb shell am start -W -n pl.krewistal.gra/pl.siepacz.gra.MainActivity | grep -E 'Status|TotalTime'; }
+echo "== wydanie"; adb install -r KrewIStal.apk | tail -1; start; czekaj "GOTOWE $N"
+echo "== stara wersja aktualizuje sie z GitHuba"; adb uninstall pl.krewistal.gra; adb install -r stara.apk | tail -1; start; czekaj "GOTOWE 0"; czekaj "POBRANO $N"
 sleep 5; start; czekaj "GOTOWE $N"; sleep 12
 adb exec-out screencap -p > ekran.png; adb logcat -d | grep -iE 'AndroidRuntime.*FATAL' && exit 1
 echo 'WSZYSTKO OK'
