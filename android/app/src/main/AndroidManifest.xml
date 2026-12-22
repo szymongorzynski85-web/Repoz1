@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- tylko do pobrania krojów pisma; gra działa też bez sieci -->
+    <!-- aktualizacje gry z GitHuba i kroje pisma; gra działa też bez sieci -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
     <application android:label="Siepacz" android:icon="@mipmap/ic_launcher" android:theme="@style/Gra"

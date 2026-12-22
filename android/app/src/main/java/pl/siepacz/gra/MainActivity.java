@@ -2,20 +2,72 @@ package pl.siepacz.gra;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.util.Log;
+import android.webkit.JavascriptInterface;
 import android.media.AudioManager;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/** Pełnoekranowa gra; cała logika jest w assets/Siepacz.html. */
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.util.Collections;
+
+/** Pełnoekranowa gra: uruchamia wersję wbudowaną albo nowszą, pobraną z GitHuba. */
 public class MainActivity extends Activity {
-    private static final String GRA = "file:///android_asset/Siepacz.html";
+    // stały adres = ten sam zapis gry w każdej wersji; plik podajemy sami, nic tu nie łączy się z siecią
+    private static final String DOM = "https://gra.siepacz.invalid/";
+    private static final String GITHUB = "https://raw.githubusercontent.com/szymongorzynski85-web/Repoz1/main/";
     private WebView web;
+    private Aktualizator akt;
+    private Aktualizator.Wersja wbudowana, wersja;
+    private volatile boolean pracuje;
+    private String stan = "";
+
+    /** Wywoływane z gry (ui.js). */
+    private final class Most {
+        @JavascriptInterface public String wersja() { return wersja.nazwa; }
+        @JavascriptInterface public void gotowe() { Log.i("Siepacz", "GOTOWE " + wersja.numer); akt.gotowe(wersja); runOnUiThread(() -> { if (stan.isEmpty()) sprawdz(); else pokaz(stan); }); }
+        @JavascriptInterface public void sprawdz() { runOnUiThread(MainActivity.this::sprawdz); }
+        @JavascriptInterface public void zastosuj() { runOnUiThread(() -> { stan = "aktualna"; uruchom(); }); }
+    }
+
+    private void pokaz(String s) { stan = s; if (web != null) web.evaluateJavascript("typeof apka==='function'&&apka('" + s + "')", null); }
+
+    private void sprawdz() {
+        if (pracuje) return;
+        pracuje = true; pokaz("sprawdzam");
+        new Thread(() -> {
+            String wynik;
+            try {
+                Aktualizator.Wersja n = akt.pobierz(wersja, p -> runOnUiThread(() -> pokaz("pobieram:" + p)));
+                if (n != null) Log.i("Siepacz", "POBRANO " + n.numer);
+                wynik = n == null ? "aktualna" : "nowa";
+            } catch (Exception e) { Log.w("Siepacz", "aktualizacja: " + e); wynik = "blad"; }
+            String w = wynik; pracuje = false; runOnUiThread(() -> { if (!isDestroyed()) pokaz(w); });
+        }).start();
+    }
+
+    private void uruchom() {
+        wersja = akt.wybierz(wbudowana);
+        if (wersja != wbudowana) try { akt.start(wersja); } catch (IOException e) { wersja = wbudowana; }
+        web.loadUrl(DOM + "?w=" + wersja.numer);
+    }
+
+    private WebResourceResponse plik(String sciezka) {
+        try {
+            if (!"/".equals(sciezka)) throw new IOException();
+            return new WebResourceResponse("text/html", "utf-8", 200, "OK", Collections.singletonMap("Cache-Control", "no-store"),
+                    wersja == wbudowana ? getAssets().open("Siepacz.html") : akt.otworz(wersja));
+        } catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Brak", Collections.emptyMap(), new ByteArrayInputStream(new byte[0])); }
+    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -32,8 +84,15 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
         s.setSupportZoom(false);
+        akt = new Aktualizator(GITHUB, new File(getFilesDir(), "gra"));
+        try { wbudowana = Aktualizator.Wersja.czytaj(Aktualizator.tekst(getAssets().open("wersja.json"))); }
+        catch (IOException e) { throw new IllegalStateException(e); }
+        web.addJavascriptInterface(new Most(), "Apka");
         web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                return r.getUrl().toString().startsWith(DOM) ? plik(r.getUrl().getPath()) : null;
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !r.getUrl().toString().startsWith(DOM); }
             @Override public void onPageFinished(WebView v, String url) {
                 v.evaluateJavascript("document.getElementById('bFs').hidden=true", null);
             }
@@ -44,7 +103,7 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        web.loadUrl(GRA);
+        uruchom();
     }
 
     @Override public void onWindowFocusChanged(boolean focus) {
@@ -77,7 +136,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         web.removeCallbacks(pauza);
-        web.destroy();
+        web.destroy(); web = null;
         super.onDestroy();
     }
 }

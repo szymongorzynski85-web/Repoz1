@@ -10,7 +10,7 @@ android {
         minSdk 26
         targetSdk 34
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
-        versionName '1.0'
+        versionName '1.1'
     }
     buildTypes { release { signingConfig signingConfigs.debug } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -19,5 +19,10 @@ android {
 }
 
 // cała gra to jeden plik z katalogu głównego repozytorium
-def kopiujGre = tasks.register('kopiujGre', Copy) { from('../../Siepacz.html'); into(gra) }
+def kopiujGre = tasks.register('kopiujGre', Copy) {
+    from('../../Siepacz.html'); from('../../wersja.json'); into(gra)
+    // test aktualizacji: udajemy starą wersję, żeby aplikacja pobrała bieżącą
+    def stara = project.hasProperty('stara'); inputs.property('stara', stara)
+    if (stara) filesMatching('wersja.json') { filter { l -> l.replaceAll(/"numer": \d+/, '"numer": 0') } }
+}
 tasks.named('preBuild') { dependsOn kopiujGre }

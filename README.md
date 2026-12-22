@@ -8,7 +8,9 @@ Mroczne action RPG 3D w stylu Diablo, grywalne w przeglądarce na komputerze i t
 
 ## Aplikacja na Androida
 
-Projekt jest w katalogu `android/` (Android 8.0 lub nowszy). GitHub Actions buduje APK po każdej zmianie gry i umieszcza go w [wydaniu `android`](../../releases/tag/android).
+Projekt jest w katalogu `android/` (Android 8.0 lub nowszy). GitHub Actions buduje APK, testuje go na emulatorze i umieszcza w [wydaniu `android`](../../releases/tag/android).
+
+Aplikacja przy starcie porównuje swój numer z `wersja.json` na gałęzi `main` i sama pobiera nowszy `Siepacz.html`. Żeby wydać aktualizację gry: zmień pliki, uruchom `python3 build.py` i wyślij commit. Zapis gracza zostaje.
 
 ### Wersja z osobnymi plikami
 
