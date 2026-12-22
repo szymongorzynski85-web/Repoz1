@@ -77,6 +77,7 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `models.json`: model orka i efekty ataków (GLB w base64)
 - `elf.json`: model elfki i efekty jej strzał
 - `paladin.json`: model paladyna
+- `demon.json`: model demonicznego rycerza
 - `goblin.json`: model goblina
 - `wilk.json`: model wilka z animacjami
 - `krainy.js`: dalsze miejsca głównej mapy i wilki
@@ -92,5 +93,7 @@ Paladyn: ["The Forgotten Knight"](https://sketchfab.com/3d-models/the-forgotten-
 Goblin: ["[Rigged] Goblin - Dark Fantasy Creature"](https://sketchfab.com/3d-models/rigged-goblin-dark-fantasy-creature-afa5acde50cf48eeb9c0150be7688720), autor Anton 3D, licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model zmieniony: uproszczona siatka, nowy szkielet, dodane animacje i przepaska.
 
 Wilk: ["Midium poly Wolf animal 3D model free"](https://sketchfab.com/3d-models/midium-poly-wolf-animal-3d-model-free-fdf0a7577fbf4d91b12f820b81f375ec), autor iRahulRajput, licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model zmieniony: uproszczona siatka, nowa tekstura w chłodniejszych barwach, dodany szkielet i animacje.
+
+Demoniczny rycerz: ["DRAGON NEMESIS // The Infernal Wyrm"](https://sketchfab.com/3d-models/dragon-nemesis-the-infernal-wyrm-e2d20f8953f244bdb9df97e1b5ae1f1c), autor 6 (Atahan3D), licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model zmieniony: nowy szkielet i animacje, miecz jako osobny przedmiot, rozjaśnione tekstury.
 
 Zapis gry trafia do `localStorage` przeglądarki.

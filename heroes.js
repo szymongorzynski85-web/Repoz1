@@ -1,9 +1,9 @@
 'use strict';
-/* ===== Bohaterowie: ork Siepacz (topór), elfka Łuczniczka (łuk) i Paladyn (miecz) ===== */
+/* ===== Bohaterowie: ork Siepacz (topór), elfka Łuczniczka (łuk), Paladyn (miecz) i Demoniczny Rycerz (miecz bez tarczy) ===== */
 const HEROES = {
   orc: { n: 'Siepacz', sub: 'Ork z toporem i tarczą', sc: OSC, reach: 4.4, hp: 1, crit: 0, c: [1.6,.12,.06], c2: [2,.45,.1], tint: [1.6,.35,.3], blood: [.1,.14,.01], sk: SK, weapons: BASES.axe, start: ['Topór wygnańca', 9, 13],
     intro: 'Twój klan spłonął. Topór ocalał. Przejdź przez las do ruin zamku i odbierz Królowi Kości to, co zabrał.', win: 'Kły twoich braci wracają do klanu. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', off: ['Tarcza', BASES.off], leg: [LEG[0], LEG[1], LEG[2]].map(l => ({ ...l })), lore: THEMES.map(t => t.lore) },
-  elf: { n: 'Łuczniczka', sub: 'Mroczna elfka z łukiem', sc: .6, reach: 11, hp: .85, crit: 5, ranged: true, c: [.12,1.05,1.25], c2: [.25,1.5,1.8], tint: [.5,1.5,1.6], blood: [.22,.012,.05], weapons: ['Łuk', 'Długi łuk', 'Łuk z cisu', 'Łuk łowczyni', 'Łuk refleksyjny'], start: ['Łuk wygnanki', 8, 12],
+  elf: { n: 'Łuczniczka', nosh: true, sub: 'Mroczna elfka z łukiem', sc: .6, reach: 11, hp: .85, crit: 5, ranged: true, c: [.12,1.05,1.25], c2: [.25,1.5,1.8], tint: [.5,1.5,1.6], blood: [.22,.012,.05], weapons: ['Łuk', 'Długi łuk', 'Łuk z cisu', 'Łuk łowczyni', 'Łuk refleksyjny'], start: ['Łuk wygnanki', 8, 12],
     intro: 'Twój las spłonął. Łuk ocalał. Przejdź przez las do ruin zamku i odbierz Królowi Kości to, co zabrał.', win: 'Światło księżyca wraca do lasu. Pod tronem widać jednak kolejne schody.', dead: 'Zginęłaś',
     leg: [{ n: 'Płomień Ostatniego Lasu', d: 'Przeszywająca strzała podpala ziemię pod pierwszym trafionym na 4 s.' }, { n: 'Łuk Dwóch Księżyców', d: 'Gniew księżyca wybucha drugi raz po chwili.' }, { n: 'Kołczan Bez Dna', d: 'Strzał wypuszcza jeszcze dwie słabsze strzały na boki.' }], off: ['Kołczan', ['Kołczan', 'Sajdak', 'Kołczan łowczyni']],
     lore: ['Popiół z twojego lasu opadł aż tutaj. Ślad prowadzi pod ziemię.', 'Kości ułożono w ściany. Ktoś się tu jeszcze modli.', 'Pod ossuarium bije młot. Tu przekuwano dusze twoich sióstr.', 'Król Kości nosi koronę z drzewa twojego lasu. Odbierz ją.'],
@@ -14,7 +14,7 @@ const HEROES = {
       dash: { n: 'Unik', d: 'Zrywasz się w biegu. W trakcie nic cię nie rani.', cost: 0, cd: 2.8, key: 'Spacja', mul: .5 },
       roar: { n: 'Łaska lasu', d: 'Leczy, odstrasza wrogów i wzmacnia strzały na 8 s.', cost: 0, cd: 20, key: '2 / R', mul: 1 } } },
   // model: „The Forgotten Knight”, dark_igorek (CC BY 4.0), zmieniony
-  pal: { n: 'Paladyn', sub: 'Rycerz z mieczem i tarczą', sc: .62, reach: 4.4, hp: 1.12, crit: 0, holy: true, mir: true, own: 'sword', c: [1.5,1.05,.35], c2: [1.9,1.45,.6], tint: [1.3,2.4,4], vt: [.3,.42,.55], blood: [.28,.008,.005], weapons: ['Miecz', 'Ciężki miecz', 'Miecz krzyżowca', 'Flamberg', 'Miecz sądu'], start: ['Miecz pokutnika', 8, 12],
+  pal: { n: 'Paladyn', sub: 'Rycerz z mieczem i tarczą', sc: .62, reach: 4.4, hp: 1.12, crit: 0, holy: true, sword: true, mir: true, own: 'sword', c: [1.5,1.05,.35], c2: [1.9,1.45,.6], tint: [1.3,2.4,4], vt: [.3,.42,.55], blood: [.28,.008,.005], weapons: ['Miecz', 'Ciężki miecz', 'Miecz krzyżowca', 'Flamberg', 'Miecz sądu'], start: ['Miecz pokutnika', 8, 12],
     intro: 'Twój zakon spłonął. Przysięga ocalała. Przejdź przez las do ruin zamku i odbierz Królowi Kości to, co zabrał.', win: 'Relikwie zakonu wracają na ołtarz. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', off: ['Tarcza', ['Tarcza krzyżowca', 'Tarcza świtu', 'Migdałowa tarcza']], keep: 'Miecza i tarczy nie da się zdjąć, tylko wymienić.',
     leg: [{ n: 'Ostatnie Kazanie', d: 'Młot wiary podpala ziemię na 4 s.' }, { n: 'Wyrok Zapomnianego', d: 'Słup światła uderza drugi raz po chwili.' }, { n: 'Mur Zakonu', d: 'Idealny blok wybucha falą i rani wrogów wokół.' }],
     lore: ['Popiół z twojej kaplicy opadł aż tutaj. Ślad prowadzi pod ziemię.', 'Leżą tu bracia, których nikt nie pożegnał. Teraz wstają.', 'Pod ossuarium bije młot. Przekuwają tu dzwony twojego zakonu.', 'Król Kości siedzi na ołtarzu twojego zakonu. Zrzuć go.'],
@@ -24,6 +24,18 @@ const HEROES = {
       crit: { ...SK.crit, n: 'Słup światła', d: 'Światło ogłusza wszystko wokół. Nieumarłych rani o 60% mocniej.', mul: 3.9 },
       dash: { ...SK.dash, n: 'Szarża wiary' },
       roar: { ...SK.roar, n: 'Modlitwa', d: 'Mocno leczy i odstrasza wrogów. Przez 8 s bijesz mocniej i dostajesz o 40% mniej obrażeń.' },
+      block: SK.block } },
+  // model: „DRAGON NEMESIS // The Infernal Wyrm”, Atahan3D (CC BY 4.0), zmieniony; walczy jedną ręką, nie nosi tarczy
+  dem: { n: 'Demoniczny Rycerz', sub: 'Smoczy miecz w jednej ręce, bez tarczy', sc: .59, reach: 4.4, hp: 1.06, crit: 4, demon: true, sword: true, nosh: true, mir: true, own: 'sword', c: [1.7,.1,.05], c2: [2.4,.4,.08], tint: [3,.5,.2], vt: [1.5,.2,.1], blood: [.05,.004,.004], weapons: ['Smoczy miecz', 'Czarny miecz', 'Miecz kata', 'Płomienna klinga', 'Miecz otchłani'], start: ['Smoczy miecz', 9, 13],
+    intro: 'Smok w twojej zbroi jeszcze oddycha. Pakt nadal obowiązuje. Przejdź przez las do ruin zamku i odbierz Królowi Kości to, co zabrał.', win: 'Pakt spłacony, a smok wciąż głodny. Pod tronem widać kolejne schody.', dead: 'Zginąłeś', off: ['Relikwia', ['Serce smoka', 'Smocze oko', 'Rogata pieczęć']], keep: 'Miecza i relikwii nie da się zdjąć, tylko wymienić.',
+    leg: [{ n: 'Żar Wyrma', d: 'Smoczy oddech zostawia ogień, który płonie 4 s dłużej.' }, { n: 'Ostrze Nemezis', d: 'Zguba uderza trzeci raz po chwili.' }, { n: 'Trzecie Oko Smoka', d: 'Co trzecie cięcie wypuszcza falę ognia, która rani wrogów wokół.' }],
+    lore: ['Ten popiół pachnie znajomo. Ślad prowadzi pod ziemię.', 'Modlą się tu do kości. Twój smok się śmieje.', 'Pod ossuarium bije młot. Tu wykuto twoją zbroję.', 'Król Kości złamał pakt. Przyszedłeś po dług.'],
+    sk: {
+      light: { ...SK.light, n: 'Cięcie Nemezis', d: 'Szybkie cięcie jedną ręką. Buduje Furię.', rate: SK.light.rate*1.08 },
+      heavy: { ...SK.heavy, n: 'Smoczy oddech', d: 'Cios w ziemię wypuszcza przed ciebie pas ognia, który pali wrogów.', mul: 1.9 },
+      crit: { ...SK.crit, n: 'Zguba', d: 'Wybuch przyciąga wrogów, a po chwili piekielny krąg rani ich drugi raz.', mul: 3.4 },
+      dash: { ...SK.dash, n: 'Skok cienia' },
+      roar: { ...SK.roar, n: 'Smocza krew', d: 'Odstrasza wrogów i wzmacnia ciosy. Przez 8 s leczy cię 7% zadanych obrażeń.' },
       block: SK.block } }
 };
 const CAST = Object.keys(HEROES);
@@ -31,6 +43,11 @@ function holyFx(x, z, big, lv) { // uświęcona ziemia i słup światła paladyn
   SND.play('holy'); if (!big) { fires.push({ x, z, r: 2.4, t: 0, life: 4, dmg: (D.lo+D.hi)/2*D.dm*.22*lv, tk: .3, holy: 1 }); ringFx(x, z, 3, [.9,.65,.25]); FX.light(x, 1, z, 7, [2.6,1.9,.9], .35); FX.decal(x, z, 2.4, [.8,.55,.18], .7, 8, 4.5, 1); return; }
   ringFx(x, z, 5.6, [1,.75,.3]); FX.light(x, 2.4, z, 13, [3.6,2.8,1.5], .7); FX.decal(x, z, 3.6, [.9,.65,.25], .7, 8, 3.2, 1);
   for (let i = 0; i < 34; i++) { const a = rnd(TAU), r = Math.sqrt(rnd())*1.5; FX.add({ x: x+Math.cos(a)*r, y: rnd(.2, 4), z: z+Math.sin(a)*r, vy: rnd(5, 12), c: [1.3,1,.48], life: rnd(.35, .8), s0: rnd(.08, .18), st: rnd(7, 13), a: .55 }); } }
+function demonFx(x, z, big, lv) { // pas ognia i piekielny krąg demonicznego rycerza
+  const base = (D.lo+D.hi)/2, erupt = (X, Z, r, m, o = {}) => { SND.play('fire'); FX.light(X, 1.2, Z, r*3.2, [7,1.7,.3], .4); FX.decal(X, Z, r*.95, [.8,.12,.02], .7, 4, 1.5, 1); for (let i = 0; i < 12; i++) { const a = rnd(TAU), q = Math.sqrt(rnd())*r*.8; FX.add({ x: X+Math.cos(a)*q, y: rnd(.1, .5), z: Z+Math.sin(a)*q, vy: rnd(3, 7.5), c: [2.8,rnd(.5, 1),.12], life: rnd(.3, .7), s0: rnd(.14, .34), s1: .04, st: rnd(1.4, 2.6), a: .8 }); } for (const e of foes) if (e.st !== 'dead' && hypot(e.x-X, e.z-Z) < r+e.r) damage(e, base*m*lv, { kb: o.kb || 3, x: o.x ?? X, z: o.z ?? Z, big: 1 }); };
+  if (!big) { const s = Math.sin(P.a), c = Math.cos(P.a), px = P.x, pz = P.z, l = L; for (let i = 0; i < 4; i++) later.push({ t: .07+i*.09, f: () => { const d = 3+i*1.45, X = px+s*d, Z = pz+c*d; if (L !== l || !L.los(px, pz, X, Z)) return; erupt(X, Z, 1.25, .8, { x: px, z: pz }); fires.push({ x: X, z: Z, r: 1.3, t: 0, life: 2+(has('burn') ? 4 : 0), dmg: base*D.dm*.3*lv, tk: .3 }); } }); return; }
+  for (const e of foes) if (e.st !== 'dead' && !e.boss) { const d = hypot(e.x-x, e.z-z); if (d > 1.2 && d < 6.5) { e.kx = (x-e.x)/d*d*3.2; e.kz = (z-e.z)/d*d*3.2; } }
+  const l = L, wave = (t, m) => later.push({ t, f: () => { if (L !== l) return; ringFx(x, z, 6, [2.4,.25,.06]); SND.play('boom'); shake = Math.max(shake, .55); FX.light(x, 1.6, z, 13, [9,1.6,.3], .5); erupt(x, z, 4.3, m, { kb: 8, x, z }); for (let i = 0; i < 10; i++) { const a = i/10*TAU; FX.burst(5, x+Math.cos(a)*3.2, .3, z+Math.sin(a)*3.2, 3, { c: [2.6,.6,.1], g: -4, life: .7, s0: .16 }); } } }); wave(.45, 1.5); if (has('echo')) wave(.95, 1.5); }
 let HERO = 'orc', HC = HEROES.orc, arrows = [], imps = [];
 const HM = {}; // wczytane modele i efekty
 function setHero(c) { HERO = HEROES[c] && HM[c] ? c : 'orc'; HC = HEROES[HERO]; SK = HC.sk; for (const k of CAST) if (HM[k] && k !== HERO) HM[k].body.gpu(false); orc = HM[HERO].body; orc.gpu(true); VX = HM[HERO].vfx; BASES.axe = HC.weapons; [SLOTS.off, BASES.off] = HC.off; orc.guard = 0; HC.leg.forEach((l, i) => Object.assign(LEG[i], { n: l.n, d: l.d })); HC.lore.forEach((t, i) => THEMES[i].lore = t); orc.play('Idle'); arrows = []; imps = []; }
