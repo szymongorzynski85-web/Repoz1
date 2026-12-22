@@ -26,6 +26,16 @@ python3 -m http.server 8000
 
 Potem otwórz http://localhost:8000.
 
+## Świat
+
+Gra zaczyna się na powierzchni, w Martwym Lesie: jest tu wioska z handlarzem, cmentarz, jaskinia, krąg kamieni i ruiny zamku. Trzy wejścia prowadzą pod ziemię:
+
+- **Podziemia** (cmentarna kaplica, 2 piętra, od 1 poziomu)
+- **Jaskinie** (skały na wschodzie, 2 piętra, od 4 poziomu)
+- **Lochy** (ruiny zamku, 3 piętra i Król Kości, od 8 poziomu; po jego śmierci można schodzić bez końca)
+
+Z każdego piętra da się wrócić schodami na powierzchnię, a gra pamięta najgłębsze odwiedzone piętro.
+
 ## Bohaterowie
 
 - **Siepacz**: ork z toporem i tarczą, walczy w zwarciu.
@@ -58,6 +68,7 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `index.html`: strona i style interfejsu
 - `engine.js`: renderer, shadery, GLB, cząstki, dźwięk
 - `world.js`: motywy pięter, generator podziemi, modele wrogów
+- `surface.js`: las, wioska, zamek, jaskinie i lista podziemi
 - `game.js`: walka, przedmioty, wrogowie, rysowanie sceny
 - `heroes.js`: bohaterowie, umiejętności elfki, lot strzał
 - `items.js`: modele 3D przedmiotów, miniatury, podgląd postaci

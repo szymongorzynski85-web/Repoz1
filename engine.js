@@ -63,7 +63,7 @@ class Geo {
     let a = m[0]*nx+m[4]*ny+m[8]*nz, b = m[1]*nx+m[5]*ny+m[9]*nz, c = m[2]*nx+m[6]*ny+m[10]*nz; const l = 1/(hypot(a,b,c)||1);
     this.f.push(m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13], m[2]*x+m[6]*y+m[10]*z+m[14], a*l, b*l, c*l);
     const q = v => clamp(Math.sqrt(Math.max(0, v*shade))*255, 0, 255);
-    this.c.push(q(this.col[0]), q(this.col[1]), q(this.col[2]), 255, this.ro*255, this.me*255, this.em*255, this.tx, this.bone,0,0,0, 255,0,0,0);
+    this.c.push(q(this.col[0]), q(this.col[1]), q(this.col[2]), 255-(this.sw || 0)*255, this.ro*255, this.me*255, this.em*255, this.tx, this.bone,0,0,0, 255,0,0,0);
     return this.n++;
   }
   quad(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
@@ -107,14 +107,17 @@ class Geo {
 const VS = `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; layout(location=3) in vec4 aM; layout(location=4) in vec4 aJ; layout(location=5) in vec4 aW; layout(location=6) in vec2 aU;
 uniform mat4 uVP,uM;
+uniform highp float uTime;
 #ifdef SKIN
-uniform mat4 uJ[24]; uniform highp float uTime;
+uniform mat4 uJ[24];
 #endif
 out vec2 vU; out vec3 vP,vN,vL; out vec3 vC; out vec4 vM; out float vT;
 void main(){ vec4 p=vec4(aP,1.); vec3 n=aN;
 #ifdef SKIN
  float w=1.-aC.a; if(w>.003) p.xyz+=w*vec3(sin(uTime*2.7+aP.y*2.2)*.13,sin(uTime*3.4+aP.z*2.6+aP.x)*.16,sin(uTime*2.1+aP.x*2.)*.1);
  mat4 s=uJ[int(aJ.x)]*aW.x+uJ[int(aJ.y)]*aW.y+uJ[int(aJ.z)]*aW.z+uJ[int(aJ.w)]*aW.w; p=s*p; n=mat3(s)*n;
+#else
+ float w=1.-aC.a; if(w>.003) p.xz+=w*vec2(sin(uTime*1.25+aP.x*.35+aP.z*.2)*.22+sin(uTime*2.9+aP.x)*.05,cos(uTime*1.05+aP.z*.3)*.16);
 #endif
  p=uM*p; vU=aU; vP=p.xyz; vN=mat3(uM)*n; vL=aP; vC=aC.rgb*aC.rgb; vM=aM; vT=floor(aM.w*255.+.5); gl_Position=uVP*p; }`;
 const FS = `
@@ -137,7 +140,8 @@ void main(){
   alb*=mix(.4,1.5,t.z); if(uStat>.5){ alb*=mix(.3,1.25,smoothstep(.25,.75,big))*mix(.72,1.2,texture(uTex,vec3(uv*.55,2.)).z); ro=clamp(ro-smoothstep(.5,.75,big)*.38,.12,1.); }
   if(ly<.5) lava=smoothstep(.42,.12,t.w)*smoothstep(.5,.62,big);
  }
- if(vT>5.5){ if(texture(uMap,vU).a<.45) discard; alb=pow(texture(uMap,vU).rgb,vec3(2.2)); alb=max(vec3(0.),mix(vec3(dot(alb,vec3(.3,.59,.11))),alb,1.08))*vec3(1.6,1.95,1.65)*vC; vec3 dx=dFdx(vP),dy=dFdy(vP); vec2 du=dFdx(vU),dv=dFdy(vU); vec3 px=cross(dy,N),py=cross(N,dx),T=px*du.x+py*dv.x,B=px*du.y+py*dv.y; float k=max(dot(T,T),dot(B,B)); if(k>1e-14){ k=1./sqrt(k); vec3 m=texture(uNMap,vU).xyz*2.-1.; N=normalize(T*k*m.x+B*k*m.y+N*max(m.z,.3)); } }
+ if(vT>6.5){ vec2 u=vP.xz+vP.y*vec2(.37,.61); vec4 t=texture(uTex,vec3(u*1.35,2.)); float f=texture(uTex,vec3(u.yx*3.1,2.)).z,b=smoothstep(.25,.75,texture(uTex,vec3(u*.11,2.)).z),m=texture(uTex,vec3(u.yx*.37,2.)).z; alb*=mix(.6,1.35,t.z)*mix(.62,1.35,f)*mix(.55,1.35,b)*mix(.7,1.3,m); vec2 g=t.xy*2.-1.; N=normalize(N+vec3(g.x,0.,g.y)*.38); }
+ if(vT>5.5&&vT<6.5){ if(texture(uMap,vU).a<.45) discard; alb=pow(texture(uMap,vU).rgb,vec3(2.2)); alb=max(vec3(0.),mix(vec3(dot(alb,vec3(.3,.59,.11))),alb,1.08))*vec3(1.6,1.95,1.65)*vC; vec3 dx=dFdx(vP),dy=dFdy(vP); vec2 du=dFdx(vU),dv=dFdy(vU); vec3 px=cross(dy,N),py=cross(N,dx),T=px*du.x+py*dv.x,B=px*du.y+py*dv.y; float k=max(dot(T,T),dot(B,B)); if(k>1e-14){ k=1./sqrt(k); vec3 m=texture(uNMap,vU).xyz*2.-1.; N=normalize(T*k*m.x+B*k*m.y+N*max(m.z,.3)); } }
  float n3=texture(uTex,vec3(vL.xy*.55+vL.z*.37,2.)).z; float edge=0.; if(uDis>0.){ float k=n3*1.5-.25-uDis*1.2+.2; if(k<0.) discard; edge=smoothstep(.12,0.,k); }
  float a=max(ro*ro,.03); vec3 F0=mix(vec3(.04),alb,me),dif=alb*(1.-me);
  vec3 c=mix(uGnd,uSky,N.y*.5+.5)*(dif+F0*.6)*ao; if(uStat>.5) c*=mix(.35,1.,smoothstep(-.2,1.3,vP.y+step(.9,N.y)*2.));
@@ -145,8 +149,8 @@ void main(){
  for(int i=0;i<10;i++){ if(i>=uNL) break; vec3 L=uLP[i].xyz-vP; float d=length(L); float f=max(0.,1.-pow(d/uLP[i].w,2.)); if(f<=0.) continue; c+=brdf(N,V,L/d,dif,F0,a)*uLC[i]*(f*f/(1.+d*d*.16))*ao; }
  float fr=pow(1.-max(dot(N,V),0.),3.); c+=fr*uRim*uSky*1.6*(dif+.15);
  c+=vC*vM.z*vM.z*9.; if(vT>4.5&&vT<5.5) c+=uGlow*(.35+fr*1.5); c+=uLava*lava*(1.1+.5*sin(uTime*1.3+vP.x*.7+vP.z*.5));
- if(vT>5.5){ vec3 q=texture(uMap,vU).rgb; c+=q*q*smoothstep(.22,.5,min(q.g,q.b)-q.r)*2.4; } c+=uFlash*(.35+fr); c+=edge*vec3(5.,1.3,.25);
- float dd=length(vP.xz-uCut.xz); c=mix(c,uFog,smoothstep(uFogR.x,uFogR.y,dd)); if(uStat>.5) c*=mix(1.,.55,smoothstep(3.,11.,dd)); o=vec4(c,1.); }`;
+ if(vT>5.5&&vT<6.5){ vec3 q=texture(uMap,vU).rgb; c+=q*q*smoothstep(.22,.5,min(q.g,q.b)-q.r)*2.4; } c+=uFlash*(.35+fr); c+=edge*vec3(5.,1.3,.25);
+ float dd=length(vP.xz-uCut.xz); c=mix(c,uFog,smoothstep(uFogR.x,uFogR.y,dd)); if(uStat>.5) c*=mix(1.,.55,smoothstep(3.,11.,dd)*step(uFogR.x,9.)); o=vec4(c,1.); }`;
 const FS_D = `precision highp float; precision highp sampler2DArray; in vec3 vL; uniform sampler2DArray uTex; uniform float uDis; void main(){ if(uDis>0.&&texture(uTex,vec3(vL.xy*.55+vL.z*.37,2.)).z*1.5-.05-uDis*1.2<0.) discard; }`;
 const FS_VFX = `precision highp float; in vec3 vN,vP; in vec3 vC; uniform vec4 uCol; uniform vec3 uEye; out vec4 o; void main(){ float f=abs(dot(normalize(vN),normalize(uEye-vP))); o=vec4(uCol.rgb*uCol.a*(.4+.6*f),uCol.w*0.); }`;
 const VS_SP = `layout(location=0) in vec2 aQ; layout(location=1) in vec3 iP; layout(location=2) in vec4 iS; layout(location=3) in vec4 iC; layout(location=4) in vec2 iK;
@@ -245,9 +249,9 @@ const R = {
     M4.look(this.V2 || (this.V2 = M4.id()), [c[0]+L[0]*30, L[1]*30, c[2]+L[2]*30], c); M4.ortho(this.O || (this.O = M4.id()), E.shR || 15, 4, 60); M4.mul(this.SM, this.O, this.V2);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shF); gl.viewport(0, 0, this.sm, this.sm); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 3);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex);
-    gl.useProgram(this.dS.p); gl.uniformMatrix4fv(this.dS.uVP, false, this.SM); gl.uniformMatrix4fv(this.dS.uM, false, this.I); gl.uniform1i(this.dS.uTex, 0); gl.uniform1f(this.dS.uDis, 0);
+    gl.useProgram(this.dS.p); gl.uniformMatrix4fv(this.dS.uVP, false, this.SM); gl.uniformMatrix4fv(this.dS.uM, false, this.I); gl.uniform1i(this.dS.uTex, 0); gl.uniform1f(this.dS.uDis, 0); gl.uniform1f(this.dS.uTime, E.time);
     for (const m of stat) this.draw(m);
-    for (const k of [0, 1]) { const p = k ? this.dK : this.dS; gl.useProgram(p.p); gl.uniformMatrix4fv(p.uVP, false, this.SM); gl.uniform1i(p.uTex, 0); if (k) gl.uniform1f(p.uTime, E.time); for (const d of dyn) if (!!d.j == !!k) { gl.uniformMatrix4fv(p.uM, false, d.m); if (k) gl.uniformMatrix4fv(p.uJ, false, d.j); gl.uniform1f(p.uDis, d.dis || 0); this.draw(d.mesh); } }
+    for (const k of [0, 1]) { const p = k ? this.dK : this.dS; gl.useProgram(p.p); gl.uniformMatrix4fv(p.uVP, false, this.SM); gl.uniform1i(p.uTex, 0); gl.uniform1f(p.uTime, E.time); for (const d of dyn) if (!!d.j == !!k) { gl.uniformMatrix4fv(p.uM, false, d.m); if (k) gl.uniformMatrix4fv(p.uJ, false, d.j); gl.uniform1f(p.uDis, d.dis || 0); this.draw(d.mesh); } }
     gl.disable(gl.POLYGON_OFFSET_FILL);
     // --- scena
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.rt.ms); gl.viewport(0, 0, this.w, this.h); gl.clearColor(E.fog[0], E.fog[1], E.fog[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

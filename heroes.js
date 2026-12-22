@@ -2,9 +2,9 @@
 /* ===== Bohaterowie: ork Siepacz (topór), elfka Łuczniczka (łuk) i Paladyn (miecz) ===== */
 const HEROES = {
   orc: { n: 'Siepacz', sub: 'Ork z toporem i tarczą', sc: OSC, reach: 4.4, hp: 1, crit: 0, c: [1.6,.12,.06], c2: [2,.45,.1], tint: [1.6,.35,.3], blood: [.1,.14,.01], sk: SK, weapons: BASES.axe, start: ['Topór wygnańca', 9, 13],
-    intro: 'Twój klan spłonął. Topór ocalał. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Kły twoich braci wracają do klanu. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', off: ['Tarcza', BASES.off], leg: [LEG[0], LEG[1], LEG[2]].map(l => ({ ...l })), lore: THEMES.map(t => t.lore) },
+    intro: 'Twój klan spłonął. Topór ocalał. Przejdź przez las do ruin zamku i odbierz Królowi Kości to, co zabrał.', win: 'Kły twoich braci wracają do klanu. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', off: ['Tarcza', BASES.off], leg: [LEG[0], LEG[1], LEG[2]].map(l => ({ ...l })), lore: THEMES.map(t => t.lore) },
   elf: { n: 'Łuczniczka', sub: 'Mroczna elfka z łukiem', sc: .6, reach: 11, hp: .85, crit: 5, ranged: true, c: [.12,1.05,1.25], c2: [.25,1.5,1.8], tint: [.5,1.5,1.6], blood: [.22,.012,.05], weapons: ['Łuk', 'Długi łuk', 'Łuk z cisu', 'Łuk łowczyni', 'Łuk refleksyjny'], start: ['Łuk wygnanki', 8, 12],
-    intro: 'Twój las spłonął. Łuk ocalał. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Światło księżyca wraca do lasu. Pod tronem widać jednak kolejne schody.', dead: 'Zginęłaś',
+    intro: 'Twój las spłonął. Łuk ocalał. Przejdź przez las do ruin zamku i odbierz Królowi Kości to, co zabrał.', win: 'Światło księżyca wraca do lasu. Pod tronem widać jednak kolejne schody.', dead: 'Zginęłaś',
     leg: [{ n: 'Płomień Ostatniego Lasu', d: 'Przeszywająca strzała podpala ziemię pod pierwszym trafionym na 4 s.' }, { n: 'Łuk Dwóch Księżyców', d: 'Gniew księżyca wybucha drugi raz po chwili.' }, { n: 'Kołczan Bez Dna', d: 'Strzał wypuszcza jeszcze dwie słabsze strzały na boki.' }], off: ['Kołczan', ['Kołczan', 'Sajdak', 'Kołczan łowczyni']],
     lore: ['Popiół z twojego lasu opadł aż tutaj. Ślad prowadzi pod ziemię.', 'Kości ułożono w ściany. Ktoś się tu jeszcze modli.', 'Pod ossuarium bije młot. Tu przekuwano dusze twoich sióstr.', 'Król Kości nosi koronę z drzewa twojego lasu. Odbierz ją.'],
     sk: {
@@ -15,7 +15,7 @@ const HEROES = {
       roar: { n: 'Łaska lasu', d: 'Leczy, odstrasza wrogów i wzmacnia strzały na 8 s.', cost: 0, cd: 20, key: '2 / R', mul: 1 } } },
   // model: „The Forgotten Knight”, dark_igorek (CC BY 4.0), zmieniony
   pal: { n: 'Paladyn', sub: 'Rycerz z mieczem i tarczą', sc: .62, reach: 4.4, hp: 1.12, crit: 0, holy: true, mir: true, own: 'sword', c: [1.5,1.05,.35], c2: [1.9,1.45,.6], tint: [1.3,2.4,4], vt: [.3,.42,.55], blood: [.28,.008,.005], weapons: ['Miecz', 'Ciężki miecz', 'Miecz krzyżowca', 'Flamberg', 'Miecz sądu'], start: ['Miecz pokutnika', 8, 12],
-    intro: 'Twój zakon spłonął. Przysięga ocalała. Zejdź cztery piętra pod ziemię i odbierz Królowi Kości to, co zabrał.', win: 'Relikwie zakonu wracają na ołtarz. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', off: ['Tarcza', ['Tarcza krzyżowca', 'Tarcza świtu', 'Migdałowa tarcza']], keep: 'Miecza i tarczy nie da się zdjąć, tylko wymienić.',
+    intro: 'Twój zakon spłonął. Przysięga ocalała. Przejdź przez las do ruin zamku i odbierz Królowi Kości to, co zabrał.', win: 'Relikwie zakonu wracają na ołtarz. Pod tronem widać jednak kolejne schody.', dead: 'Zginąłeś', off: ['Tarcza', ['Tarcza krzyżowca', 'Tarcza świtu', 'Migdałowa tarcza']], keep: 'Miecza i tarczy nie da się zdjąć, tylko wymienić.',
     leg: [{ n: 'Ostatnie Kazanie', d: 'Młot wiary podpala ziemię na 4 s.' }, { n: 'Wyrok Zapomnianego', d: 'Słup światła uderza drugi raz po chwili.' }, { n: 'Mur Zakonu', d: 'Idealny blok wybucha falą i rani wrogów wokół.' }],
     lore: ['Popiół z twojej kaplicy opadł aż tutaj. Ślad prowadzi pod ziemię.', 'Leżą tu bracia, których nikt nie pożegnał. Teraz wstają.', 'Pod ossuarium bije młot. Przekuwają tu dzwony twojego zakonu.', 'Król Kości siedzi na ołtarzu twojego zakonu. Zrzuć go.'],
     sk: {

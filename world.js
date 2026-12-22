@@ -13,17 +13,18 @@ const THEMES = [
 ];
 
 class Level {
-  constructor(depth) {
-    this.depth = depth; const th = this.th = THEMES[(depth-1) % 4]; this.g = new Uint8Array(GN*GN); this.block = new Uint8Array(GN*GN); this.seen = new Uint8Array(GN*GN); this.cols = Array.from({ length: GN*GN }, () => null); this.torches = []; this.props = []; this.spawns = []; this.smoke = [];
+  constructor(o) {
+    this.depth = o?.depth || 1; const depth = this.depth; this.loc = o?.loc || null; this.g = new Uint8Array(GN*GN); this.block = new Uint8Array(GN*GN); this.seen = new Uint8Array(GN*GN); this.cols = Array.from({ length: GN*GN }, () => null); this.torches = []; this.props = []; this.spawns = []; this.smoke = []; if (!o) { this.init(); return; } const th = this.th = o.th;
     const rooms = this.rooms = [], isKing = th.boss === 'king', want = isKing ? 10 : 10 + Math.min(3, depth); let tries = 0;
     const put = (w, h, x, y) => { for (const r of rooms) if (x < r.x+r.w+3 && x+w+3 > r.x && y < r.y+r.h+3 && y+h+3 > r.y) return null; const r = { x, y, w, h, cx: x+(w >> 1), cy: y+(h >> 1), type: 'n' }; rooms.push(r); return r; };
     put(isKing ? 15 : 12, isKing ? 15 : 11, irnd(4, GN-20), irnd(4, GN-20));
     while (rooms.length < want && tries++ < 900) { const w = irnd(5, 10), h = irnd(5, 10); put(w, h, irnd(3, GN-w-4), irnd(3, GN-h-4)); }
     const dig = (x, y) => { if (x > 1 && y > 1 && x < GN-2 && y < GN-2) this.g[y*GN+x] = 1; };
-    for (const r of rooms) { const cut = Math.random() < .45 && r.w > 6 && r.h > 6 ? irnd(1, 2) : 0; for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) { const a = Math.min(x, r.w-1-x), b = Math.min(y, r.h-1-y); if (a+b >= cut) dig(r.x+x, r.y+y); } }
+    for (const r of rooms) { const cut = Math.random() < .45 && r.w > 6 && r.h > 6 ? irnd(1, 2) : 0; for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) { if (th.cave && hypot((x+.5)/r.w*2-1, (y+.5)/r.h*2-1) > 1.02+rnd(.2)) continue; const a = Math.min(x, r.w-1-x), b = Math.min(y, r.h-1-y); if (a+b >= cut) dig(r.x+x, r.y+y); } }
     const conn = (a, b) => { let x = a.cx, y = a.cy; const h = Math.random() < .5; const go = (tx, ty) => { while (x !== tx || y !== ty) { dig(x, y); dig(x+1, y); dig(x, y+1); dig(x+1, y+1); if (x !== tx) x += Math.sign(tx-x); else y += Math.sign(ty-y); } }; if (h) { go(b.cx, y); go(b.cx, b.cy); } else { go(x, b.cy); go(b.cx, b.cy); } };
     const inn = [rooms[0]], out = rooms.slice(1); while (out.length) { let bd = 1e9, bi, bj; inn.forEach((a, i) => out.forEach((b, j) => { const d = Math.abs(a.cx-b.cx)+Math.abs(a.cy-b.cy); if (d < bd) { bd = d; bi = i; bj = j; } })); conn(inn[bi], out[bj]); inn.push(out.splice(bj, 1)[0]); }
     for (let i = 0; i < 2; i++) conn(pick(rooms.slice(1)), pick(rooms.slice(1)));
+    if (th.cave) for (const p of [.3, 0, 0]) { const old = this.g.slice(); for (let y = 2; y < GN-2; y++) for (let x = 2; x < GN-2; x++) { if (old[y*GN+x]) continue; let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) n += old[(y+j)*GN+x+i]; if (n >= 5 || (n > 1 && Math.random() < p)) dig(x, y); } }
     // start = najdalej od bossa
     const boss = rooms[0]; boss.type = 'boss'; const d = this.bfs(boss.cx, boss.cy); let far = rooms[1]; for (const r of rooms) if (d[r.cy*GN+r.cx] > d[far.cy*GN+far.cx]) far = r; far.type = 'start'; this.start = far; this.boss = boss;
     const rest = rooms.filter(r => r.type === 'n').sort(() => Math.random()-.5); if (rest[0]) rest[0].type = 'shrine'; if (rest[1]) rest[1].type = 'chest'; if (rest[2] && depth > 1) rest[2].type = 'chest';
@@ -48,12 +49,13 @@ class Level {
     for (let y = 0; y < GN; y++) for (let x = 0; x < GN; x++) { if (at(x, y)) continue; let n = false; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (at(x+i, y+j)) n = true; if (!n) continue; const low = at(x-1, y) || at(x, y-1) || (at(x-1, y-1) && !at(x+1, y) && !at(x, y+1)); H[y*GN+x] = low ? LO : HI; }
     // posadzka i ściany
     for (let y = 1; y < GN-1; y++) for (let x = 1; x < GN-1; x++) { const g = G(x, y), X = x*C, Z = y*C; g.xf(0, 0, 0, 0, 0, 0, 1);
-      if (at(x, y)) { g.mat(th.st.map(v => v*.5), .82, 0, 0, 1);
+      if (at(x, y)) { g.mat(th.st.map(v => v*(th.cave ? .34 : .5)), .82, 0, 0, th.cave ? 7 : 1);
         const ao = (i, j) => { let s = 1; for (const [a, b] of [[0,0],[-1,0],[0,-1],[-1,-1]]) if (!at(x+i+a, y+j+b)) s -= .2; return Math.max(.4, s); };
         const v = [[0,1],[1,1],[1,0],[0,0]].map(([i, j]) => g.vert(X+i*C, 0, Z+j*C, 0, 1, 0, ao(i, j))); g.quad(...v); continue; }
       const h = H[y*GN+x]; if (!h) continue; const nb = (i, j) => at(x+i, y+j) ? 0 : (H[(y+j)*GN+x+i] || -1);
-      const face = (i, j, p) => { const b = nb(i, j); if (b < 0 || b >= h) return; g.mat(th.wl, .85, 0, 0, 2); const q = [[p[0], b, .5], [p[1], b, .5], [p[1], h, 1], [p[0], h, 1]].map(([c, Y, s]) => g.vert(c[0], Y, c[1], i, 0, j, Y > 0 ? s : .5)); g.quad(...q);
-        if (b === 0) { const mx = (p[0][0]+p[1][0])/2, mz = (p[0][1]+p[1][1])/2, W = i ? .28 : C, D = i ? C : .28; g.mat(th.wl, .8, 0, 0, 3); g.box(mx, 0, mz, W, .32, D, 0, 0, 0, .96); if (h > 2) { g.box(mx, h-.42, mz, W*1.25, .2, D); g.box(mx, h-.2, mz, W*1.8, .2, D);
+      const face = (i, j, p) => { const b = nb(i, j); if (b < 0 || b >= h) return; g.mat(th.wl, .85, 0, 0, th.cave ? 3 : 2); const q = [[p[0], b, .5], [p[1], b, .5], [p[1], h, 1], [p[0], h, 1]].map(([c, Y, s]) => g.vert(c[0], Y, c[1], i, 0, j, Y > 0 ? s : .5)); g.quad(...q);
+        if (b === 0 && th.cave) { const sx = (p[0][0]+p[1][0])/2, sz = (p[0][1]+p[1][1])/2; for (let k = 0; k < (h > 2 ? 4 : 2); k++) { const u = rnd(-1, 1), q = h > 2 ? rnd(.9, 1.25) : rnd(.6, .85); g.mat(th.wl.map(v => v*rnd(.75, 1.1)), .88, 0, 0, 3).rock(sx-i*.4+(j ? u : 0), h > 2 ? [.3, 1.2, 2.2, 3.1][k] : .25, sz-j*.4+(i ? u : 0), i ? .75*q : q, q, j ? .75*q : q, 7); } g.xf(0, 0, 0, 0, 0, 0, 1); }
+        else if (b === 0) { const mx = (p[0][0]+p[1][0])/2, mz = (p[0][1]+p[1][1])/2, W = i ? .28 : C, D = i ? C : .28; g.mat(th.wl, .8, 0, 0, 3); g.box(mx, 0, mz, W, .32, D, 0, 0, 0, .96); if (h > 2) { g.box(mx, h-.42, mz, W*1.25, .2, D); g.box(mx, h-.2, mz, W*1.8, .2, D);
             if ((x*3+y*5) % 4 === 0) { const w = i ? .5 : .62, d = i ? .62 : .5; g.box(mx, .3, mz, w, h-.7, d, 0, 0, 0, .9); g.box(mx, .3, mz, w*1.25, .3, d*1.25, 0, 0, 0, .85); g.box(mx, h-.75, mz, w*1.25, .3, d*1.25); } } g.xf(0, 0, 0, 0, 0, 0, 1); } };
       face(1, 0, [[X+C, Z+C], [X+C, Z]]); face(0, 1, [[X, Z+C], [X+C, Z+C]]); face(-1, 0, [[X, Z], [X, Z+C]]); face(0, -1, [[X+C, Z], [X, Z]]);
       if (h === LO) { g.mat(th.wl, .9, 0, 0, 3); g.quad(...[[0,1],[1,1],[1,0],[0,0]].map(([i, j]) => g.vert(X+i*C, h, Z+j*C, 0, 1, 0, .55))); if (Math.random() < .3) g.box(X+rnd(.4, 1.6), h, Z+rnd(.4, 1.6), rnd(.3, .7), rnd(.12, .3), rnd(.3, .6), rnd(3), 0, 0, .85); }
@@ -63,10 +65,11 @@ class Level {
     const far = (x, z, d) => this.torches.every(t => hypot(t.x-x, t.z-z) > d);
     for (let y = 1; y < GN-1; y++) for (let x = 1; x < GN-1; x++) if (H[y*GN+x] === HI) for (const [i, j] of [[1,0],[0,1]]) if (at(x+i, y+j)) { const tx = (x+.5+i*.5)*C, tz = (y+.5+j*.5)*C, g = G(x, y), ry = i ? Math.PI/2 : 0;
       if (far(tx, tz, 8.5)) this.torch(g, tx+i*.28, tz+j*.28, ry);
+      else if (th.cave) continue; else if (th.cells && Math.random() < .2) { g.mat([.1,.095,.09], .5, .8); for (const s of [-.35, .35]) { const cx = tx+i*.3+(j ? s : 0), cz = tz+j*.3+(i ? s : 0); for (let k = 0; k < 7; k++) g.tor(cx, 2.5-k*.16, cz, .07, .02, 7, TAU, 0, k%2 ? Math.PI/2 : 0, 0, k%2 ? 0 : Math.PI/2); g.tor(cx, 1.36, cz, .12, .03, 9); } }
       else if (far(tx, tz, 2.6) && Math.random() < .13) { g.mat(th.cloth, .95, 0, 0, 4); g.box(tx+i*.32, .9, tz+j*.32, .9, 1.9, .05, ry, 0, 0, 1); g.box(tx+i*.32+(j ? -.22 : 0), .55, tz+j*.32+(i ? -.22 : 0), .45, .36, .05, ry); g.mat([.3,.2,.08], .4, .8); g.cyl(tx+i*.34-(j ? .6 : 0), 2.82, tz+j*.34-(i ? .6 : 0), .035, .035, 1.2, 6, i ? Math.PI/2 : 0, 0, j ? -Math.PI/2 : 0); }
       else if (th.boss === 'cult' && Math.random() < .3) { for (let k = 0; k < 6; k++) skull(g, tx+i*.2+(j ? (k%3-1)*.5 : 0), 1.1+(k > 2 ? .45 : 0), tz+j*.2+(i ? (k%3-1)*.5 : 0), .2, ry); } }
     // wyposażenie komnat
-    for (const r of this.rooms) this.furnish(r, G);
+    for (const r of this.rooms) if (r.type === 'start') this.stairs(G); for (const r of this.rooms) this.furnish(r, G);
     // drobiazgi
     for (let k = 0; k < 260; k++) { const x = irnd(1, GN-2), y = irnd(1, GN-2); if (!at(x, y)) continue; const g = G(x, y), X = (x+rnd())*C, Z = (y+rnd())*C, t = Math.random(); if (t < .55) { g.mat(th.wl, .9, 0, 0, 3); for (let i = irnd(2, 5); i--;) g.box(X+rnd(-.5,.5), 0, Z+rnd(-.5,.5), rnd(.08,.3), rnd(.06,.2), rnd(.08,.28), rnd(3), 0, 0, .8); } else if (t < .85) { bones(g, X, Z); } else skull(g, X, .1, Z, .15, rnd(TAU)); }
     this.chunks = []; chunks.forEach((g, i) => { if (g.n) this.chunks.push({ m: g.build(), x: (i%NC+.5)*CH*C, z: (Math.floor(i/NC)+.5)*CH*C }); });
@@ -77,7 +80,7 @@ class Level {
   tomb(g, x, z, ry) { const th = this.th; g.mat(th.wl, .75, 0, 0, 3); g.box(x, 0, z, 1.3, .18, 2.3, ry); g.box(x, .18, z, 1.05, .62, 2.0, ry); g.mat(th.st, .7, 0, 0, 3); g.box(x, .8, z, 1.2, .16, 2.2, ry, 0, 0, .93); g.box(x, .96, z, .16, .06, 1.4, ry); const s = Math.sin(ry), c = Math.cos(ry); g.box(x+s*.35, .96, z+c*.35, .7, .06, .16, ry); this.solid(x-s*.55, z-c*.55, .62); this.solid(x+s*.55, z+c*.55, .62); }
   candles(g, x, z) { for (let i = irnd(3, 6); i--;) { const a = rnd(TAU), d = rnd(.08, .4), h = rnd(.08, .35), X = x+Math.cos(a)*d, Z = z+Math.sin(a)*d; g.mat([.55,.48,.34], .6); g.cyl(X, 0, Z, .05, .045, h, 6); g.mat([1,.6,.2], 1, 0, .9); g.sph(X, h+.05, Z, .018, .04, .018, 5); } this.torches.push({ x, y: .5, z, s: rnd(9), p: .32, cd: 1 }); }
   furnish(r, G) {
-    const th = this.th, P = (x, y) => [(x+.5)*C, (y+.5)*C], ok = (x, y) => this.walk(x, y) && !(Math.abs(x-r.cx) < 2 && Math.abs(y-r.cy) < 2), gg = (x, y) => G(x, y), dist = this;
+    const th = this.th, P = (x, y) => [(x+.5)*C, (y+.5)*C], ok = (x, y) => this.walk(x, y) && !(this.exit && hypot((x+.5)*C-this.exit.x, (y+.5)*C-this.exit.z) < 2.9) && !(Math.abs(x-r.cx) < 2 && Math.abs(y-r.cy) < 2), gg = (x, y) => G(x, y), dist = this;
     const big = r.w >= 7 && r.h >= 7;
     if (r.type === 'boss') { const m = r.w > 13 ? 3 : 2; for (const [x, y] of [[r.x+m, r.y+m], [r.x+r.w-1-m, r.y+m], [r.x+m, r.y+r.h-1-m], [r.x+r.w-1-m, r.y+r.h-1-m]]) this.pillar(gg(x, y), ...P(x, y)); for (const [x, y] of [[r.cx, r.y+1], [r.x+1, r.cy], [r.cx, r.y+r.h-2], [r.x+r.w-2, r.cy]]) if (Math.random() < .8 || r.w > 13) this.brazier(gg(x, y), ...P(x, y));
       if (th.boss === 'king') { const x = r.cx, y = r.y, [X, Z] = P(x, y), g = gg(x, y); g.mat([.42,.38,.3], .7, 0, 0, 3); g.box(X, 0, Z, 3, .3, 1.9); g.box(X, .3, Z-.1, 1.6, .8, 1.2); g.box(X, .3, Z-.7, 1.7, 3, .4, 0, 0, 0, .8); for (let i = -3; i <= 3; i++) g.cyl(X+i*.26, 2.9, Z-.7, .09, .01, 1.1-Math.abs(i)*.16, 6, 0, 0, -i*.12); for (const s of [-1, 1]) { g.box(X+s*.85, 1, Z, .22, .3, 1.2); skull(g, X+s*.85, 1.4, Z+.5, .22, 0); } this.solid(X, Z, .9); }
@@ -86,6 +89,7 @@ class Level {
     if (r.type === 'shrine') { const [X, Z] = P(r.cx, r.cy), g = gg(r.cx, r.cy); g.mat(th.wl, .7, 0, 0, 3); g.cyl(X, 0, Z, 1.1, 1, .2, 8); g.cyl(X, .2, Z, .75, .7, .18, 8); g.box(X, .38, Z, .55, 1.5, .55, .4, 0, 0, .6); g.mat([.4,.36,.28], .6, 0, 0, 3); skull(g, X, 2.05, Z, .3, Math.PI/4); this.solid(X, Z, .8); this.shrine = { x: X, z: Z, kind: pick(['blood','bone','fury']), used: false }; this.candles(g, X+1.2, Z+.5); }
     if (r.type === 'chest') { const [X, Z] = P(r.cx, r.cy); this.props.push({ k: 'chest', x: X, z: Z, ry: Math.PI/4, hp: 1, s: this.solid(X, Z, .55) }); }
     if (big && r.type !== 'shrine') { const b = Math.random() < .35; for (const [x, y] of [[r.x+1, r.y+1], [r.x+r.w-2, r.y+1], [r.x+1, r.y+r.h-2], [r.x+r.w-2, r.y+r.h-2]]) if (ok(x, y) && Math.random() < .8 && !(r.type === 'start' && x === r.x+1 && y === r.y+1)) this.pillar(gg(x, y), ...P(x, y), b && Math.random() < .7); }
+    if (th.cells && r.type !== 'start') for (let i = irnd(1, 3); i--;) { const x = irnd(r.x+1, r.x+r.w-2), y = irnd(r.y+1, r.y+r.h-2); if (ok(x, y) && ok(x+1, y) && ok(x, y+1) && ok(x-1, y) && ok(x, y-1)) this.cage(gg(x, y), ...P(x, y)); }
     const el = irnd(0, 3); for (let i = 0; i < el; i++) { const x = irnd(r.x+1, r.x+r.w-2), y = irnd(r.y+1, r.y+r.h-2); if (ok(x, y) && ok(x+1, y) && ok(x, y+1) && r.type !== 'start') this.tomb(gg(x, y), ...P(x, y), Math.random() < .5 ? 0 : Math.PI/2); }
     if (r.type !== 'start' && Math.random() < .4) { const [x, z] = this.freeCell(r); if (hypot(x-(r.cx+.5)*C, z-(r.cy+.5)*C) > 4) this.brazier(gg(Math.floor(x/C), Math.floor(z/C)), x, z); }
     if (Math.random() < .5) { const [x, z] = this.freeCell(r); this.candles(gg(Math.floor(x/C), Math.floor(z/C)), x, z); }
