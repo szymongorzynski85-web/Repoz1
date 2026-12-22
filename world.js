@@ -49,7 +49,7 @@ class Level {
     for (let y = 0; y < GN; y++) for (let x = 0; x < GN; x++) { if (at(x, y)) continue; let n = false; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (at(x+i, y+j)) n = true; if (!n) continue; const low = at(x-1, y) || at(x, y-1) || (at(x-1, y-1) && !at(x+1, y) && !at(x, y+1)); H[y*GN+x] = low ? LO : HI; }
     // posadzka i ściany
     for (let y = 1; y < GN-1; y++) for (let x = 1; x < GN-1; x++) { const g = G(x, y), X = x*C, Z = y*C; g.xf(0, 0, 0, 0, 0, 0, 1);
-      if (at(x, y)) { g.mat(th.st.map(v => v*(th.cave ? .34 : .5)), .82, 0, 0, th.cave ? 7 : 1);
+      if (at(x, y)) { if (th.cave) g.mat([.8,.8,.8], .92, 0, 0, 9); else g.mat(th.st.map(v => v*.5), .82, 0, 0, 1);
         const ao = (i, j) => { let s = 1; for (const [a, b] of [[0,0],[-1,0],[0,-1],[-1,-1]]) if (!at(x+i+a, y+j+b)) s -= .2; return Math.max(.4, s); };
         const v = [[0,1],[1,1],[1,0],[0,0]].map(([i, j]) => g.vert(X+i*C, 0, Z+j*C, 0, 1, 0, ao(i, j))); g.quad(...v); continue; }
       const h = H[y*GN+x]; if (!h) continue; const nb = (i, j) => at(x+i, y+j) ? 0 : (H[(y+j)*GN+x+i] || -1);

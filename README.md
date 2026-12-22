@@ -14,8 +14,6 @@ Projekt jest w katalogu `android/` (Android 8.0 lub nowszy). GitHub Actions budu
 
 Aplikacja przy starcie porównuje swój numer z `wersja.json` na gałęzi `main` i sama pobiera nowszy `Siepacz.html`. Żeby wydać aktualizację gry: zmień pliki, uruchom `python3 build.py` i wyślij commit. Zapis gracza zostaje.
 
-Przycisk „Przenieś zapis gry” na ekranie tytułowym kopiuje postępy między aplikacjami i przeglądarką.
-
 ### Wersja z osobnymi plikami
 
 `index.html` wczytuje pliki przez `fetch`, więc potrzebuje serwera HTTP (samo otwarcie `index.html` z dysku nie zadziała):
@@ -76,6 +74,8 @@ Na telefonie lewy kciuk prowadzi postać, prawy używa przycisków.
 - `models.json`: model orka i efekty ataków (GLB w base64)
 - `elf.json`: model elfki i efekty jej strzał
 - `paladin.json`: model paladyna
+- `ziemia.webp`: tekstury trawy, drogi, ściółki, bruku i skały
+- `muz_*.mp3`, `tlo_*.mp3`: muzyka i odgłosy otoczenia (własne kompozycje, nagrane instrumentami z banku TimGM6mb, Tim Brechbill, GPL-2)
 - `*.wav`, `Elf_*.mp3`: dźwięki bohaterów
 
 ## Autorzy modeli
