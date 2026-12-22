@@ -145,7 +145,7 @@ void main(){
  for(int i=0;i<10;i++){ if(i>=uNL) break; vec3 L=uLP[i].xyz-vP; float d=length(L); float f=max(0.,1.-pow(d/uLP[i].w,2.)); if(f<=0.) continue; c+=brdf(N,V,L/d,dif,F0,a)*uLC[i]*(f*f/(1.+d*d*.16))*ao; }
  float fr=pow(1.-max(dot(N,V),0.),3.); c+=fr*uRim*uSky*1.6*(dif+.15);
  c+=vC*vM.z*vM.z*9.; if(vT>4.5&&vT<5.5) c+=uGlow*(.35+fr*1.5); c+=uLava*lava*(1.1+.5*sin(uTime*1.3+vP.x*.7+vP.z*.5));
- c+=uFlash*(.35+fr); c+=edge*vec3(5.,1.3,.25);
+ if(vT>5.5){ vec3 q=texture(uMap,vU).rgb; c+=q*q*smoothstep(.22,.5,min(q.g,q.b)-q.r)*2.4; } c+=uFlash*(.35+fr); c+=edge*vec3(5.,1.3,.25);
  float dd=length(vP.xz-uCut.xz); c=mix(c,uFog,smoothstep(uFogR.x,uFogR.y,dd)); if(uStat>.5) c*=mix(1.,.55,smoothstep(3.,11.,dd)); o=vec4(c,1.); }`;
 const FS_D = `precision highp float; precision highp sampler2DArray; in vec3 vL; uniform sampler2DArray uTex; uniform float uDis; void main(){ if(uDis>0.&&texture(uTex,vec3(vL.xy*.55+vL.z*.37,2.)).z*1.5-.05-uDis*1.2<0.) discard; }`;
 const FS_VFX = `precision highp float; in vec3 vN,vP; in vec3 vC; uniform vec4 uCol; uniform vec3 uEye; out vec4 o; void main(){ float f=abs(dot(normalize(vN),normalize(uEye-vP))); o=vec4(uCol.rgb*uCol.a*(.4+.6*f),uCol.w*0.); }`;

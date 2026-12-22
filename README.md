@@ -25,7 +25,7 @@ Potem otwórz http://localhost:8000.
 ## Bohaterowie
 
 - **Siepacz**: ork z toporem i tarczą, walczy w zwarciu.
-- **Łuczniczka**: elfka z łukiem, walczy z dystansu. Mniej życia, więcej trafień krytycznych.
+- **Łuczniczka**: mroczna elfka z łukiem, walczy z dystansu. Model wyrzeźbiony od zera dla tej gry. Mniej życia, więcej trafień krytycznych.
 
 Każda postać ma osobny zapis.
 
