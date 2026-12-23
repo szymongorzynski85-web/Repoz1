@@ -37,6 +37,9 @@ adb shell am start -n pl.krewistal.gra/pl.siepacz.gra.MainActivity >/dev/null; s
 oczekuj 'ikona wyjscia widoczna' '!$("bExit").hidden&&$("bExit").offsetWidth>30' True
 gra 'setTimeout(()=>$("bExit").click(),300),1'; sleep 5
 adb logcat -d -s Siepacz | grep WYJSCIE || BLEDY=1
-O=$(adb shell dumpsys activity activities | grep -cE 'ResumedActivity.*pl.krewistal|\* Task.*pl.krewistal'); echo "okna gry po wyjsciu: $O"; [ "$O" = 0 ] || BLEDY=1
+adb shell dumpsys activity activities | grep -n 'krewistal' | cut -c1-170 | head -12
+adb shell dumpsys activity activities | grep -E 'topResumedActivity|mFocusedApp' | head -2
+echo "ostatnie aplikacje: $(adb shell dumpsys activity recents | grep -c 'Recent #.*krewistal')"
+O=$(adb shell dumpsys activity activities | grep -cE 'topResumedActivity.*krewistal|state=(RESUMED|PAUSED|STOPPED|INITIALIZING).*krewistal'); K=$(adb shell dumpsys window windows | grep -c 'Window #.*krewistal'); echo "aktywne okna gry po wyjsciu: $O, na ekranie: $K"; [ "$O$K" = 00 ] || BLEDY=1
 [ $BLEDY = 0 ] || { echo 'BLAD w tescie dzwieku lub wyjscia'; exit 1; }
 echo 'WSZYSTKO OK'
