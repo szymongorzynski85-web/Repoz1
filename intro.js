@@ -47,7 +47,7 @@ const SHOTS = [
   // 4. Paladyn
   { d: 6.4, cap: [[.4, 'Paladyn złożył przysięgę nad grobami braci.'], [5.6, '']],
     init(f) { f.hero('pal', 29, 90.4, .1, 'Idle'); },
-    ev: [[1.5, f => { const b = HM.pal.body; f.act[0].clip = 'Heavy_Attack'; b.play('Heavy_Attack', .75, .2, false); SND.sfx('zamach_miecz', .8, .75, .8); }],
+    ev: [[2.2, f => { const b = HM.pal.body; f.act[0].clip = 'Heavy_Attack'; b.play('Heavy_Attack', .75, .2, false); SND.sfx('zamach_miecz', .8, .42, .8); }],
       [2.95, () => { const x = 29.1, z = 91.9; shake = .8; SND.play('holy'); SND.play('boom'); FX.light(x, 2.4, z, 15, [4.6,3.6,1.9], 2.4); FX.decal(x, z, 3.4, [.9,.65,.25], .7, 8, 5, 1); ringFx(x, z, 6, [1,.75,.3]); for (let i = 0; i < 70; i++) { const a = rnd(TAU), r = Math.sqrt(rnd())*2.6; FX.add({ x: x+Math.cos(a)*r, y: rnd(.1, 2), z: z+Math.sin(a)*r, vy: rnd(1.5, 7), c: [1.4,1.05,.5], life: rnd(.8, 2.4), s0: rnd(.05, .13), st: rnd(4, 9), a: .6 }); } }]],
     step(f, dt, t) { if (t > 3 && Math.random() < dt*30) { const a = rnd(TAU), r = Math.sqrt(rnd())*3; FX.add({ x: 29.1+Math.cos(a)*r, y: .1, z: 91.9+Math.sin(a)*r, vy: rnd(.6, 2), c: [1.3,1,.45], life: rnd(1, 2), s0: .05, st: 2.5, a: .7 }); } },
     cam: u => [mixV([31.6, .6, 96.8], [30.6, 1.3, 96.2], ez(u)), mixV([29, 1.5, 90.4], [29.05, 1.35, 90.9], u), .62] },
