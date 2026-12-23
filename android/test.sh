@@ -13,7 +13,10 @@ emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { echo 'BLAD: emulator nie wstal'; tail -30 emulator.txt; exit 1; }
 sleep 15
 N=$(grep -o '"numer": [0-9]*' wersja.json | grep -o '[0-9]*')
-czekaj() { for _ in $(seq 120); do adb logcat -d -s Siepacz | grep -q "$1" && { echo "OK: $1"; return; }; sleep 2; done
+RAZ=0
+powod() { adb logcat -b crash -d | tail -45 | cut -c1-200; adb logcat -d | grep -iE 'lowmemorykiller|lmkd|libc *:|Fatal signal|Killing .*krewistal' | tail -8 | cut -c1-220; adb shell dumpsys activity exit-info pl.krewistal.gra | grep -m3 -E 'reason=|description='; adb shell free -m | head -2; }
+czekaj() { for _ in $(seq 120); do adb logcat -d -s Siepacz | grep -q "$1" && { echo "OK: $1"; return; }
+    if [ $RAZ = 0 ] && [ -z "$(adb shell pidof pl.krewistal.gra)" ]; then RAZ=1; echo "UWAGA: aplikacja zniknela przed '$1', powod:"; powod; adb shell am start -W -n pl.krewistal.gra/pl.siepacz.gra.MainActivity | grep Status; fi; sleep 2; done
   echo "BLAD: brak $1"; adb logcat -d | grep -iE 'siepacz|chromium|AndroidRuntime' | tail -60; adb exec-out screencap -p > ekran.png; exit 1; }
 start() { adb logcat -c; adb shell am force-stop pl.krewistal.gra; adb shell am start -W -n pl.krewistal.gra/pl.siepacz.gra.MainActivity | grep -E 'Status|TotalTime'; }
 echo "== wydanie"; adb install -r KrewIStal.apk | tail -1; start; czekaj "GOTOWE $N"
