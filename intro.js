@@ -41,7 +41,7 @@ const SHOTS = [
     cam: u => [mixV([134.6, 1.5, 98.0], [135.3, 1.5, 98.8], u), [138, 1.42, 100.5], .52] },
   { d: 4, cap: [[2.9, '']],
     init(f) { const h = f.hero('elf', 138, 101, Math.PI, 'Heavy_Attack', { t0: .56 }); HM.elf.body.sp = .55; f.w = f.foe('wilk', 138.1, 89.6, 0, 1.15, { mv: 1, v: 6 }); f.foe('wilk', 136.2, 88.2, .1, 1, { mv: 1, v: 5.2 }); f.foe('wilk', 140, 87.6, -.1, 1, { mv: 1, v: 5 }); void h; },
-    ev: [[.05, () => SND.sfx('wilk', .8)], [.86, f => { f.bolt = { x: 138, y: 1.45, z: 100 }; SND.play('arrow'); FX.light(138, 1.5, 100, 6, [.4,2,2.4], .25); }], [2.5, () => SND.sfx('wilk', .6, 0, .9)]],
+    ev: [[.05, () => SND.sfx('wilk', .8)], [.86, f => { f.bolt = { x: 138.13, y: 1.57, z: 100.2 }; SND.play('arrow'); FX.light(138, 1.5, 100, 6, [.4,2,2.4], .25); }], [2.5, () => SND.sfx('wilk', .6, 0, .9)]],
     step(f, dt) { const b = f.bolt, w = f.w; if (!b || w.st === 'dead') return; const k = 21*dt; b.z -= k; b.y = lerp(b.y, .8, dt*2.4); FX.add({ x: b.x, y: b.y, z: b.z, vx: rnd(-.3,.3), vy: rnd(-.2,.4), vz: 0, c: [.3,1.6,1.9], life: .4, s0: .12, a: .9 }); if (b.z <= w.z+.7) { f.bolt = null; w.st = 'dead'; w.fl = .4; w.rig.shatter(0, -1, 4); SND.sfx('strzala', 1); SND.sfx('wilk_smierc', .8); FX.blood(w.x, .9, w.z, 26, BLOOD.wilk); FX.light(w.x, 1, w.z, 8, [.6,2.6,3], .35); shake = .35; for (const e of foes) if (e !== w) { e.v = .001; e.mv = 0; } } },
     key: () => [139.6, 2.8, 101.8, 9, 1.3, 1.5, 1.8], cam: u => { const o = R.w < R.h ? .32 : 0; return [mixV([139.15-o, 1.8, 103.5], [138.95-o, 1.7, 102.9], u), [138-o*.2, 1.05, 96], .58]; } },
   // 4. Paladyn
