@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
             return c == null || c.getItemCount() == 0 ? "" : String.valueOf(c.getItemAt(0).coerceToText(MainActivity.this));
         }
         @JavascriptInterface public void kopiuj(String t) { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Zapis gry", t)); }
+        @JavascriptInterface public void wyjdz() { Log.i("Siepacz", "WYJSCIE"); runOnUiThread(MainActivity.this::finishAndRemoveTask); }
         @JavascriptInterface public void sprawdz() { runOnUiThread(MainActivity.this::sprawdz); }
         @JavascriptInterface public void zastosuj() { runOnUiThread(() -> { stan = "aktualna"; uruchom(); }); }
     }
@@ -123,11 +124,11 @@ public class MainActivity extends Activity {
     /** Wstecz: zamyka okno albo otwiera pauzę; na ekranie tytułowym wychodzi z gry. */
     @Override public void onBackPressed() {
         web.evaluateJavascript("(()=>{if(mode!=='play')return 0;if(panel==='dead')return 1;"
-                + "if(panel){show(null);hud(true)}else show('menu');return 1})()", r -> { if (!"1".equals(r)) finish(); });
+                + "if(panel){show(null);hud(true)}else show('menu');return 1})()", r -> { if (!"1".equals(r)) finishAndRemoveTask(); });
     }
 
     @Override protected void onPause() {
-        web.evaluateJavascript("if(mode==='play'){save();if(!panel&&P.st!=='dead')show('menu')}if(SND.ctx)SND.ctx.suspend()", null);
+        web.evaluateJavascript("if(mode==='play'){save();if(!panel&&P.st!=='dead')show('menu')}if(SND.sleep)SND.sleep();else if(SND.ctx)SND.ctx.suspend()", null);
         super.onPause();
         web.postDelayed(pauza, 150);
     }

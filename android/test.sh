@@ -20,4 +20,12 @@ echo "== wydanie"; adb install -r KrewIStal.apk | tail -1; start; czekaj "GOTOWE
 echo "== stara wersja aktualizuje sie z GitHuba"; adb uninstall pl.krewistal.gra; adb install -r stara.apk | tail -1; start; czekaj "GOTOWE 0"; czekaj "POBRANO $N"
 sleep 5; start; czekaj "GOTOWE $N"; sleep 12
 adb exec-out screencap -p > ekran.png; adb logcat -d | grep -iE 'AndroidRuntime.*FATAL' && exit 1
+echo "== dzwiek po zminimalizowaniu i wyjscie (tylko raport)"
+U=$(adb shell dumpsys package pl.krewistal.gra | grep -om1 'userId=[0-9]*' | cut -d= -f2)
+gra() { adb shell dumpsys audio | grep "u/pid:$U/" | grep -o 'state:[a-z]*' | sort | uniq -c | tr '\n' ' '; adb shell dumpsys media.audio_flinger 2>/dev/null | grep -c "$(adb shell pidof pl.krewistal.gra)" ; }
+adb shell input tap 540 900; sleep 6; echo "w lobby: $(gra)"
+adb shell input keyevent HOME; sleep 5; echo "zminimalizowana: $(gra)"
+adb shell am start -n pl.krewistal.gra/pl.siepacz.gra.MainActivity >/dev/null; sleep 5; echo "po powrocie: $(gra)"
+for _ in 1 2 3 4; do adb shell uiautomator dump /sdcard/u.xml 2>&1 | tail -1; B=$(adb shell cat /sdcard/u.xml | grep -o '<node[^>]*Wyjd[^>]*>' | grep -o 'bounds="[^"]*"' | head -1 | grep -o '[0-9]*' | tr '\n' ' '); [ -n "$B" ] && break; sleep 3; done
+echo "ikona wyjscia: $B"; if [ -n "$B" ]; then set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 4; adb logcat -d -s Siepacz | grep WYJSCIE; adb shell dumpsys activity activities | grep -c 'ActivityRecord.*pl.krewistal' | sed 's/^/otwarte okna gry: /'; fi
 echo 'WSZYSTKO OK'
