@@ -22,7 +22,9 @@ sleep 5; start; czekaj "GOTOWE $N"; sleep 12
 adb exec-out screencap -p > ekran.png; adb logcat -d | grep -iE 'AndroidRuntime.*FATAL' && exit 1
 echo "== dzwiek po zminimalizowaniu i wyjscie"
 pip install -q websocket-client 2>&1 | tail -1
-adb forward tcp:9222 "localabstract:webview_devtools_remote_$(adb shell pidof pl.krewistal.gra)"
+echo "pid: $(adb shell pidof pl.krewistal.gra)"; adb shell cat /proc/net/unix | grep -a devtools | awk '{print $NF}' | sort -u
+adb shell dumpsys package pl.krewistal.gra | grep -m2 -E 'flags=|versionName'
+G=$(adb shell cat /proc/net/unix | grep -ao 'webview_devtools_remote_[0-9]*' | sort -u | tail -1); adb forward tcp:9222 "localabstract:$G"; curl -s -m 10 http://127.0.0.1:9222/json | head -c 400
 gra() { python3 android/js.py "$1"; }
 oczekuj() { W=$(gra "$2"); echo "$1: $W"; [ "$W" = "$3" ] || { echo "BLAD: oczekiwano $3"; BLEDY=1; }; }
 BLEDY=0; adb shell input tap 540 900; sleep 6
@@ -32,6 +34,6 @@ adb shell am start -n pl.krewistal.gra/pl.siepacz.gra.MainActivity >/dev/null; s
 oczekuj 'ikona wyjscia widoczna' '!$("bExit").hidden&&$("bExit").offsetWidth>30' True
 gra 'setTimeout(()=>$("bExit").click(),300),1'; sleep 5
 adb logcat -d -s Siepacz | grep WYJSCIE || BLEDY=1
-O=$(adb shell dumpsys activity activities | grep -c 'ActivityRecord.*pl.krewistal'); echo "okna gry po wyjsciu: $O"; [ "$O" = 0 ] || BLEDY=1
+O=$(adb shell dumpsys activity activities | grep -cE 'ResumedActivity.*pl.krewistal|\* Task.*pl.krewistal'); echo "okna gry po wyjsciu: $O"; [ "$O" = 0 ] || BLEDY=1
 [ $BLEDY = 0 ] || { echo 'BLAD w tescie dzwieku lub wyjscia'; exit 1; }
 echo 'WSZYSTKO OK'
